@@ -27,6 +27,16 @@ targets:
       - package: NmwUI
       - target: NmwWidgets
       - target: NmwShare
+    # SwiftPM resource bundles hold no code; the Mac App Store upload rejects them (ITMS-90284) when they
+    # carry their own Apple Development signature. The app's seal covers them as resources.
+    postBuildScripts:
+      - name: Unsign SwiftPM resource bundles (macOS)
+        basedOnDependencyAnalysis: false
+        script: |
+          [ "$PLATFORM_NAME" = macosx ] || exit 0
+          for b in "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"/*.bundle; do
+            [ -d "$b" ] && codesign --remove-signature "$b" || true
+          done
     configFiles:
       Debug: App/Support.xcconfig
       Release: App/Support.xcconfig
