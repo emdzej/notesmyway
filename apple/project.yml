@@ -41,6 +41,8 @@ targets:
         CFBundleName: Notes my Way
         LSApplicationCategoryType: public.app-category.productivity
         UILaunchScreen: {}
+        # iPad multitasking: App Store Connect rejects the upload without all four.
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         # Standalone .md files open from Finder / Files (spec §3.5).
         LSSupportsOpeningDocumentsInPlace: true
         # Documents (with the Themes folder) shows in Files › On My iPhone.
