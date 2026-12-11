@@ -1,7 +1,7 @@
 # Get the app
 
 <div class="nmw-store">
-  <a class="nmw-store__badge" href="https://apps.apple.com/app/id6828793697">Download on the App Store</a>
+  <a class="nmw-badge" href="https://apps.apple.com/app/id6828793697" aria-label="Download on the App Store"><img class="nmw-badge__light" src="/badges/app-store-black.svg" alt="Download on the App Store" height="56" /><img class="nmw-badge__dark" src="/badges/app-store-white.svg" alt="" aria-hidden="true" height="56" /></a>
   <p>For iPhone and iPad — the same notes as on your Mac.</p>
 </div>
 

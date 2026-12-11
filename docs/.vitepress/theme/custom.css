@@ -209,5 +209,12 @@ div.nmw-shot img { max-width: 100%; max-height: 720px; }
 }
 .nmw-store p { margin: 14px 0 0; color: var(--vp-c-text-2); }
 
-/* The badge is a link on the Get the app page; keep it white against the global link colour. */
-.vp-doc a.nmw-store__badge { color: #fff; text-decoration: none; }
+/* Apple's App Store badge: black on light, white on dark. Keep Apple's clear space around it
+   and don't recolour, crop or restyle the artwork. */
+.nmw-badge { display: inline-flex; margin: 4px 12px 4px 0; line-height: 0; }
+.nmw-badge img { height: 48px; width: auto; }
+.nmw-badge__dark { display: none; }
+.dark .nmw-badge__light { display: none; }
+.dark .nmw-badge__dark { display: block; }
+.nmw-store .nmw-badge { margin: 0; }
+.nmw-store .nmw-badge img { height: 56px; }

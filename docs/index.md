@@ -12,9 +12,6 @@ hero:
     alt: The Notes my Way icon, a page with a # on a teal gradient
   actions:
     - theme: brand
-      text: Download on the App Store
-      link: https://apps.apple.com/app/id6828793697
-    - theme: alt
       text: Download for Mac
       link: https://github.com/emdzej/notesmyway/releases/latest/download/Notes-my-Way.dmg
     - theme: alt
