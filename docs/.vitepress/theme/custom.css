@@ -199,6 +199,7 @@ div.nmw-shot img { max-width: 100%; max-height: 720px; }
 }
 .nmw-store__badge {
   display: inline-block;
+  text-decoration: none;
   padding: 10px 22px;
   border-radius: 999px;
   font-weight: 600;
@@ -207,3 +208,6 @@ div.nmw-shot img { max-width: 100%; max-height: 720px; }
   background: linear-gradient(120deg, #148093, #0a345c);
 }
 .nmw-store p { margin: 14px 0 0; color: var(--vp-c-text-2); }
+
+/* The badge is a link on the Get the app page; keep it white against the global link colour. */
+.vp-doc a.nmw-store__badge { color: #fff; text-decoration: none; }

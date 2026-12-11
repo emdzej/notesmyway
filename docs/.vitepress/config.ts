@@ -93,7 +93,7 @@ export default defineConfig({
     },
 
     footer: {
-      message: 'Free software under the <a href="https://github.com/emdzej/notesmyway/blob/main/LICENSE">GPLv3</a>. Coming soon to the App Store for iPhone, iPad and Mac.',
+      message: 'Free software under the <a href="https://github.com/emdzej/notesmyway/blob/main/LICENSE">GPLv3</a>. On the <a href="https://apps.apple.com/app/id6828793697">App Store</a> for iPhone and iPad; the Mac app is a <a href="/get-the-app">download</a>.',
       copyright: 'Copyright © 2026 <a href="https://emdzej.pl">Michał Jaskólski</a>',
     },
 
