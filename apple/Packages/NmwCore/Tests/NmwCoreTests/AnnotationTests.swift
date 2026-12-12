@@ -110,4 +110,17 @@ struct AnnotationExportTests {
         let md = AnnotationExport.markdown(title: "T", text: text, annotations: [gone])
         #expect(md.contains("## Not found in the text") && md.contains("> vanished") && md.contains("lost"))
     }
+
+    @Test func rawAnchorsAreParseableAndCommentSafe() throws {
+        let text = "Intro --> and <b>bold</b> text"
+        let r = (text as NSString).range(of: "--> and <b>")
+        let a = Annotation(id: "x1", comment: "c", anchor: try #require(TextAnchor(range: r, in: text)))
+        let md = AnnotationExport.markdown(title: "T", text: text, annotations: [a], options: .init(includeAnchors: true))
+        let line = try #require(md.split(separator: "\n").first { $0.hasPrefix("<!-- nmw-anchor: ") })
+        #expect(line.hasSuffix(" -->") && line.dropLast(4).components(separatedBy: "-->").count == 1)
+        let json = line.dropFirst("<!-- nmw-anchor: ".count).dropLast(4)
+        let obj = try #require(try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+        #expect(obj["quote"] as? String == "--> and <b>" && obj["id"] as? String == "x1" && obj["offset"] as? Int == r.location)
+        #expect(!AnnotationExport.markdown(title: "T", text: text, annotations: [a]).contains("nmw-anchor"))
+    }
 }

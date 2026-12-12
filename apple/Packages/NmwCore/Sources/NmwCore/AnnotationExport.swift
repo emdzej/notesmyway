@@ -14,9 +14,13 @@ public enum AnnotationExport {
         public var commentedOnly = false
         /// Add the highlight's color name before the quote.
         public var showColors = false
-        public init(commentedOnly: Bool = false, showColors: Bool = false) {
+        /// After each entry add its raw anchor as an HTML comment (`<!-- nmw-anchor: {…} -->`): invisible when
+        /// rendered, and a script can match the highlight back to the text with the quote and its context.
+        public var includeAnchors = false
+        public init(commentedOnly: Bool = false, showColors: Bool = false, includeAnchors: Bool = false) {
             self.commentedOnly = commentedOnly
             self.showColors = showColors
+            self.includeAnchors = includeAnchors
         }
     }
 
@@ -53,7 +57,27 @@ public enum AnnotationExport {
         var s = "\n> \(quote)\n"
         let comment = a.comment.trimmingCharacters(in: .whitespacesAndNewlines)
         if !comment.isEmpty { s += "\n\(comment)\n" }
+        if options.includeAnchors { s += "\n<!-- nmw-anchor: \(anchorJSON(a)) -->\n" }
         return s
+    }
+
+    private struct RawAnchor: Encodable {
+        let id: String
+        let color: Int
+        let quote: String
+        let prefix: String
+        let suffix: String
+        let offset: Int
+    }
+
+    /// One line of JSON that can't end the comment early (`<` and `>` are escaped).
+    private static func anchorJSON(_ a: Annotation) -> String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        let raw = RawAnchor(id: a.id, color: a.color, quote: a.anchor.quote, prefix: a.anchor.prefix,
+                            suffix: a.anchor.suffix, offset: a.anchor.offset)
+        let json = (try? encoder.encode(raw)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+        return json.replacingOccurrences(of: "<", with: "\\u003c").replacingOccurrences(of: ">", with: "\\u003e")
     }
 
     private static func headingPositions(in ns: NSString) -> [(location: Int, title: String)] {

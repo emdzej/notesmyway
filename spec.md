@@ -205,7 +205,8 @@ Notebook notes only; standalone files have none. The files sync with the folder.
 - **Export (review):** Note › Export Highlights… produces Markdown (`AnnotationExport`): the title, then each
   highlight as a block quote followed by its comment, in reading order and grouped under the heading it sits
   below; highlights that can't be found go last under "Not found in the text". Options: only highlights with a
-  comment, and color names. Copy, Share or save as `<note> – Highlights.md`. The note's PDF/HTML export can
+  comment, color names, and raw anchors (after each entry an invisible `<!-- nmw-anchor: {id, color, quote,
+  prefix, suffix, offset} -->` comment, with `<` `>` escaped, so a script can match the highlight to the text). Copy, Share or save as `<note> – Highlights.md`. The note's PDF/HTML export can
   include the highlights as an option.
 
 ## 4. Editor
