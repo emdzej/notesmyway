@@ -166,6 +166,54 @@ public struct AnnotationStore: Sendable {
         }
     }
 
+    // MARK: Trash
+
+    /// Where a trashed note's (or folder's) annotations wait, by the item's name in `.nmw/trash/`.
+    private var stash: URL { notebook.root.appending(path: ".nmw/trash/.annotations", directoryHint: .isDirectory) }
+
+    /// Takes the annotations of `path` (a note, or a folder with everything in it) along into the trash.
+    public func trash(_ path: NotebookPath, as trashName: String) {
+        let fm = FileManager.default
+        for (source, name) in [(url(for: path), trashName + ".json"),
+                               (folder.appending(path: path.rawValue, directoryHint: .isDirectory), trashName)]
+        where fm.fileExists(atPath: source.path) {
+            try? fm.createDirectory(at: stash, withIntermediateDirectories: true)
+            try? fm.removeItem(at: stash.appending(path: name))
+            try? fm.moveItem(at: source, to: stash.appending(path: name))
+            pruneEmptyFolders(above: source.deletingLastPathComponent())
+        }
+    }
+
+    /// Brings a restored item's annotations back to where it landed.
+    public func restore(trashName: String, to path: NotebookPath) {
+        let fm = FileManager.default
+        for (source, target) in [(stash.appending(path: trashName + ".json"), url(for: path)),
+                                 (stash.appending(path: trashName), folder.appending(path: path.rawValue, directoryHint: .isDirectory))]
+        where fm.fileExists(atPath: source.path) {
+            try? fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? fm.removeItem(at: target)
+            try? fm.moveItem(at: source, to: target)
+        }
+    }
+
+    /// Drops stashed annotations whose trash item is gone (deleted, emptied or purged).
+    public func pruneStash(keeping trashNames: Set<String>) {
+        let fm = FileManager.default
+        for entry in (try? fm.contentsOfDirectory(atPath: stash.path)) ?? [] {
+            let name = entry.hasSuffix(".json") ? String(entry.dropLast(5)) : entry
+            if !trashNames.contains(name) { try? fm.removeItem(at: stash.appending(path: entry)) }
+        }
+        if (try? fm.contentsOfDirectory(atPath: stash.path))?.isEmpty == true { try? fm.removeItem(at: stash) }
+    }
+
+    /// Copies a note's annotations to another notebook (a note moved there) and removes them here.
+    public func transfer(_ path: NotebookPath, to other: AnnotationStore, as newPath: NotebookPath) {
+        let list = load(path)
+        guard !list.isEmpty else { return }
+        try? other.save(list, for: newPath)
+        remove(path)
+    }
+
     private func pruneEmptyFolders(above start: URL) {
         var dir = start
         let fm = FileManager.default

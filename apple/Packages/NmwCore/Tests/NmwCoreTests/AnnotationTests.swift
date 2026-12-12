@@ -89,6 +89,46 @@ struct AnnotationTests {
     }
 }
 
+@Suite("Annotations and the trash")
+struct AnnotationTrashTests {
+    @Test func trashedNotesTakeTheirAnnotationsAndRestoreThem() throws {
+        let folder = try TempFolder()
+        defer { folder.delete() }
+        let store = AnnotationStore(notebook: Notebook(root: folder.url))
+        let note = try #require(NotebookPath("Docs/n.md"))
+        let anchor = try #require(TextAnchor(range: NSRange(location: 0, length: 3), in: "abc def"))
+        try store.save([Annotation(comment: "kept", anchor: anchor)], for: note)
+
+        store.trash(note, as: "1700000000 Docs - n.md")
+        #expect(store.load(note).isEmpty)
+
+        let back = try #require(NotebookPath("Docs/n 2.md"))
+        store.restore(trashName: "1700000000 Docs - n.md", to: back)
+        #expect(store.load(back).first?.comment == "kept")
+
+        store.trash(back, as: "x")
+        store.pruneStash(keeping: [])
+        store.restore(trashName: "x", to: back)
+        #expect(store.load(back).isEmpty)
+    }
+
+    @Test func foldersAndCrossNotebookTransfers() throws {
+        let a = try TempFolder(), b = try TempFolder()
+        defer { a.delete(); b.delete() }
+        let sa = AnnotationStore(notebook: Notebook(root: a.url)), sb = AnnotationStore(notebook: Notebook(root: b.url))
+        let note = try #require(NotebookPath("F/n.md"))
+        let anchor = try #require(TextAnchor(range: NSRange(location: 0, length: 3), in: "abc def"))
+        try sa.save([Annotation(anchor: anchor)], for: note)
+        sa.trash(try #require(NotebookPath("F")), as: "t1")
+        sa.restore(trashName: "t1", to: try #require(NotebookPath("G")))
+        #expect(sa.load(try #require(NotebookPath("G/n.md"))).count == 1)
+
+        sa.transfer(try #require(NotebookPath("G/n.md")), to: sb, as: try #require(NotebookPath("n.md")))
+        #expect(sa.load(try #require(NotebookPath("G/n.md"))).isEmpty)
+        #expect(sb.load(try #require(NotebookPath("n.md"))).count == 1)
+    }
+}
+
 @Suite("Annotation export")
 struct AnnotationExportTests {
     @Test func reviewIsInReadingOrderUnderHeadings() throws {

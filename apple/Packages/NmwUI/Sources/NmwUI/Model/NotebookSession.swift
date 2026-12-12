@@ -129,6 +129,8 @@ public final class NotebookSession {
     /// The selected Recently Deleted item.
     public var trashSelection: TrashItem.ID?
     public var trash: NotebookTrash { NotebookTrash(notebook: notebook) }
+    /// Highlights and side notes (spec §3.6); they follow notes through renames, moves and the trash.
+    public var annotationStore: AnnotationStore { AnnotationStore(notebook: notebook) }
 
     /// How long typing must pause before a file is renamed after its heading.
     @ObservationIgnored public var titleRenameDelay: Duration = .milliseconds(1500)
@@ -215,6 +217,7 @@ public final class NotebookSession {
 
     public func refreshTrash() {
         trashItems = trash.items()
+        annotationStore.pruneStash(keeping: Set(trashItems.map(\.id)))
         if let selected = trashSelection, !trashItems.contains(where: { $0.id == selected }) { trashSelection = nil }
     }
 
@@ -278,6 +281,7 @@ public final class NotebookSession {
         if let existing = editors[path] { return existing }
         let model = NoteEditorModel(url: notebook.url(for: path))
         model.onSaved = { [weak self] url in self?.fileSaved(url) }
+        model.annotations = NoteAnnotations(store: annotationStore, path: path)
         editors[path] = model
         return model
     }
@@ -349,8 +353,10 @@ public final class NotebookSession {
         }
         // Open editors follow moves, and pick up outside edits.
         for (old, new) in changes.moved {
+            if !fromSave { annotationStore.move(from: old, to: new) }   // moved outside the app
             if let editor = editors.removeValue(forKey: old) {
                 editor.fileMoved(to: notebook.url(for: new))
+                editor.annotations?.path = new
                 editors[new] = editor
             }
             if selection == old { selection = new }
@@ -476,6 +482,7 @@ public final class NotebookSession {
         for (open, editor) in editors where open == path || open.isInside(path) { editor.flush() }
         try FileManager.default.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
         try Self.coordinatedMove(from, to)
+        annotationStore.move(from: path, to: target)
         ownMove = (path, target)
         var changes = try await indexer.update([path, target])
         // A file move nmw made itself is known even if the hash pairing were ambiguous.
@@ -601,6 +608,7 @@ public final class NotebookSession {
         }
         let target = try trash.prepare(path)
         try Self.coordinatedMove(notebook.url(for: path), target)
+        annotationStore.trash(path, as: target.lastPathComponent)
         if let selected = selection, selected == path || selected.isInside(path) { selection = nil }
         if let changes = try? await indexer.update([path]) { await apply(changes, fromSave: true) }
         refreshTrash()
@@ -617,6 +625,7 @@ public final class NotebookSession {
     @discardableResult
     public func restore(_ item: TrashItem) async throws -> NotebookPath {
         let restored = try trash.restore(item)
+        annotationStore.restore(trashName: item.id, to: restored)
         if let changes = try? await indexer.update([restored]) { await apply(changes, fromSave: true) }
         refreshTrash()
         if item.isFolder {

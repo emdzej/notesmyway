@@ -40,6 +40,12 @@ struct NoteEditorView: View {
 
     @State private var controller = MarkdownEditorController()
     @State private var showingLinkPicker = false
+    @State private var editingAnnotation: EditingAnnotation?
+    @State private var exportingHighlights = false
+    @AppStorage("nmw.showsSideNotes") private var showsSideNotes = true
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    #endif
     /// A typed `[[` whose note picker is showing.
     @State private var linkCompletion: LinkCompletion?
     @AppStorage("nmw.showsInspector") private var showsInspector = false
@@ -68,7 +74,19 @@ struct NoteEditorView: View {
         return configuration
     }
 
-    var body: some View {
+    private var annotations: NoteAnnotations? { readOnly ? nil : model.annotations }
+
+    /// The margin of side notes shows beside the text where there's room for it.
+    private var showsMargin: Bool {
+        guard let annotations, showsSideNotes, annotations.items.contains(where: { !$0.comment.isEmpty }) else { return false }
+        #if os(iOS)
+        return sizeClass == .regular
+        #else
+        return true
+        #endif
+    }
+
+    private var editor: some View {
         NativeTextViewWrapper(
             text: $model.text,
             configuration: configuration,
@@ -94,6 +112,29 @@ struct NoteEditorView: View {
             }
         }
         .onChange(of: model.text) { old, new in offerLinkCompletion(old: old, new: new) }
+        // The side note of a highlight: from a click in the text or a card in the margin.
+        .popover(item: $editingAnnotation, attachmentAnchor: highlightAnchor, arrowEdge: .trailing) { editing in
+            if let annotations { AnnotationEditor(annotations: annotations, id: editing.id) { editingAnnotation = nil } }
+        }
+    }
+
+    private var highlightAnchor: PopoverAttachmentAnchor {
+        guard let id = editingAnnotation?.id, let frame = controller.frame(ofHighlight: id) else { return .rect(.bounds) }
+        return .rect(.rect(frame))
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            editor
+            if showsMargin, let annotations {
+                AnnotationMargin(annotations: annotations, controller: controller, editing: $editingAnnotation)
+            }
+        }
+        .sheet(isPresented: $exportingHighlights) {
+            if let annotations { ExportHighlightsSheet(annotations: annotations, title: shareTitle, text: controller.text ?? model.text) }
+        }
+        .onChange(of: model.textReplacements) { settleHighlights() }
+        .onChange(of: model.isLoaded) { settleHighlights() }
         // Bars above the text (conflict, errors, folder access).
         .safeAreaInset(edge: .top, spacing: 0) {
             VStack(spacing: 0) {
@@ -128,7 +169,9 @@ struct NoteEditorView: View {
         }
         .inspector(isPresented: $showsInspector) {
             NoteInspector(text: model.text, backlinks: backlinks?(), onHeading: { controller.reveal($0.range) },
-                          onOpenNote: onOpenNote, controller: controller)
+                          onOpenNote: onOpenNote, controller: controller, annotations: annotations,
+                          onExportHighlights: { exportingHighlights = true },
+                          onOpenHighlight: { editingAnnotation = EditingAnnotation(id: $0) })
                 .inspectorColumnWidth(min: 200, ideal: 240, max: 360)
         }
         .toolbar {
@@ -142,6 +185,9 @@ struct NoteEditorView: View {
                 Menu {
                     Button("Find in Note", systemImage: "magnifyingglass") { controller.showFind() }
                     Button("Find and Replace", systemImage: "arrow.left.arrow.right") { controller.showFind(replacing: true) }
+                    if annotations != nil {
+                        Menu("Highlight", systemImage: "highlighter") { highlightMenuItems }
+                    }
                     Divider()
                     Button(effectiveMode == .source ? "Show Formatted" : "Show Markdown Source",
                            systemImage: effectiveMode == .source ? "doc.richtext" : "chevron.left.forwardslash.chevron.right") {
@@ -173,6 +219,12 @@ struct NoteEditorView: View {
                 MacFormatControls(controller: controller, canEdit: canFormat,
                                   attach: EditorSetup.dropHandler(for: context, stored: onStoredFiles))
             }
+            if annotations != nil {
+                ToolbarItem {
+                    Menu { highlightMenuItems } label: { Label("Highlight", systemImage: "highlighter") }
+                        .help("Highlight the selection (⇧⌘H)")
+                }
+            }
             ToolbarItem {
                 Button { mode = effectiveMode == .source ? .formatted : .source } label: {
                     Label(effectiveMode == .source ? "Show Formatted" : "Show Markdown Source",
@@ -203,7 +255,7 @@ struct NoteEditorView: View {
             run(action)
         }
         .task(id: model.url) { if !model.isLoaded { await model.loadInBackground() } }
-        .onAppear { onController?(controller) }
+        .onAppear { onController?(controller); wireHighlights() }
         .onReceive(NotificationCenter.default.publisher(for: .nmwToggleSource)) { note in
             if note.object as? MarkdownEditorController === controller {
                 mode = effectiveMode == .source ? .formatted : .source
@@ -220,6 +272,55 @@ struct NoteEditorView: View {
                 }
             }
         }
+    }
+
+    // MARK: Highlights and side notes
+
+    /// Re-finds the highlights in the text once the editor has taken it over (load, a change on disk).
+    private func settleHighlights() {
+        guard let annotations, model.isLoaded else { return }
+        let controller = controller
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(150))
+            annotations.reload(in: controller.text ?? model.text)
+            controller.highlights = annotations.highlights
+        }
+    }
+
+    private func wireHighlights() {
+        guard let annotations else { return }
+        let controller = controller
+        controller.onHighlightClick = { id in editingAnnotation = EditingAnnotation(id: id) }
+        controller.onHighlightsShifted = {
+            annotations.editorMoved(controller.highlights, text: controller.text ?? "")
+        }
+        settleHighlights()
+    }
+
+    private var canHighlight: Bool { canFormat && annotations != nil && (controller.selection.length > 0) }
+
+    /// Highlights the selection and opens its side note.
+    private func highlightSelection(color: Int) {
+        guard let annotations, canFormat, let range = controller.selectedRange, range.length > 0,
+              let text = controller.text,
+              let item = annotations.add(range: range, in: text, color: color) else { return }
+        controller.highlights = annotations.highlights
+        editingAnnotation = EditingAnnotation(id: item.id)
+    }
+
+    @ViewBuilder private var highlightMenuItems: some View {
+        ForEach(0..<Annotation.colorCount, id: \.self) { index in
+            Button { highlightSelection(color: index) } label: {
+                Label(NoteAnnotations.colorNames[index], systemImage: "circle.fill")
+                    .foregroundStyle(NoteAnnotations.color(index))
+            }
+            .modifier(FirstColorShortcut(isFirst: index == 0))
+            .disabled(!canHighlight)
+        }
+        Divider()
+        Toggle("Show Side Notes", isOn: $showsSideNotes)
+        Button("Export Highlights…", systemImage: "square.and.arrow.up") { exportingHighlights = true }
+            .disabled(annotations?.items.isEmpty ?? true)
     }
 
     // MARK: Print, PDF, Share
@@ -332,9 +433,15 @@ struct NoteInspector: View {
     let onOpenNote: (NotebookPath) -> Void
     /// For the selection's word count; nil shows the note's only.
     var controller: MarkdownEditorController? = nil
+    var annotations: NoteAnnotations? = nil
+    var onExportHighlights: () -> Void = {}
+    var onOpenHighlight: (String) -> Void = { _ in }
 
     var body: some View {
         List {
+            if let annotations {
+                AnnotationSection(annotations: annotations, controller: controller, onExport: onExportHighlights, onOpen: onOpenHighlight)
+            }
             Section("Outline") {
                 let headings = NoteOutline.headings(in: text)
                 if headings.isEmpty {
@@ -507,5 +614,13 @@ struct NotePicker: View {
         // A popover doesn't focus its field by itself; the keyboard should
         // come up right away on iOS too.
         .onAppear { fieldFocused = true }
+    }
+}
+
+/// ⇧⌘H on the first highlight color.
+private struct FirstColorShortcut: ViewModifier {
+    let isFirst: Bool
+    func body(content: Content) -> some View {
+        if isFirst { content.keyboardShortcut("h", modifiers: [.command, .shift]) } else { content }
     }
 }

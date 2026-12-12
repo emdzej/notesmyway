@@ -161,3 +161,5 @@ Last updated 2026-10-29. See `spec.md` for the design.
 
 1. Try the app by hand on macOS and iPad (list above), fix what turns up.
 2. M4 polish (size menu for images and cards), then M5 iCloud.
+
+- Highlights and side notes (spec §3.6): sidecar store, anchors, editor drawing, margin cards, popover, inspector list, export, follow renames/moves/trash. Mac verified offscreen; iPhone/iPad built but untested on device; no selection-menu entry yet.

@@ -171,6 +171,7 @@ public final class Library {
         let text = source.detach(path)
         let result = try NoteTransfer.move(path, from: source.notebook, fromConfig: source.config,
                                            to: target.notebook, toConfig: target.config, folder: folder, text: text)
+        source.annotationStore.transfer(path, to: target.annotationStore, as: result.path)
         await source.reindex([path])
         await target.reindex([result.path] + result.attachments.compactMap(target.notebook.path(for:)))
         return result.path

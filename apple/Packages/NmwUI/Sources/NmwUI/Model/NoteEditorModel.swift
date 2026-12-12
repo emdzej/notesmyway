@@ -38,6 +38,10 @@ public final class NoteEditorModel {
     public private(set) var snapshot: NoteFile.Snapshot?
     /// The file's diverging version while the editor has unsaved changes.
     public private(set) var conflict: NoteFile.Snapshot?
+    /// Highlights and side notes; nil for standalone files.
+    @ObservationIgnored public var annotations: NoteAnnotations?
+    /// Bumped when the text was replaced from outside the editor (load, a change on disk).
+    public private(set) var textReplacements = 0
     public private(set) var errorMessage: String?
     public private(set) var isLoaded = false
     @ObservationIgnored private var isLoading = false
@@ -97,6 +101,7 @@ public final class NoteEditorModel {
 
     /// Saves now if there are unsaved changes (note switch, window close, quit).
     public func flush() {
+        annotations?.flush()
         saveTask?.cancel()
         saveTask = nil
         if isLoaded, isDirty, conflict == nil, errorMessage == nil { save() }
@@ -190,6 +195,7 @@ public final class NoteEditorModel {
         isApplyingDisk = true
         text = newText
         isApplyingDisk = false
+        textReplacements += 1
     }
 
     /// `Note (conflict 2026-10-29 1405).md` next to the note.

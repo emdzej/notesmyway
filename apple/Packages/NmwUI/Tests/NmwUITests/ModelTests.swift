@@ -278,6 +278,57 @@ struct NotebookSessionTests {
         #expect(!s.notes.contains { $0.path == p("Inbox.md") })
     }
 
+    @Test func annotationsFollowRenamesTheTrashAndRestores() async throws {
+        let (tmp, s) = try await session()
+        defer { s.stop(); tmp.delete() }
+        let editor = s.editor(for: p("Inbox.md"))
+        await editor.loadInBackground()
+        let notes = try #require(editor.annotations)
+        notes.reload(in: editor.text)
+        let range = (editor.text as NSString).range(of: "Call")
+        let item = try #require(notes.add(range: range, in: editor.text, color: 1, comment: "hi"))
+        notes.flush()
+        #expect(s.annotationStore.load(p("Inbox.md")).first?.comment == "hi")
+
+        let renamed = try await s.rename(p("Inbox.md"), to: "Start")
+        #expect(s.annotationStore.load(p("Inbox.md")).isEmpty)
+        #expect(s.annotationStore.load(renamed).first?.id == item.id)
+        #expect(s.editor(for: renamed).annotations?.path == renamed)
+
+        try await s.moveToTrash(renamed)
+        #expect(s.annotationStore.load(renamed).isEmpty)
+        let trashed = try #require(s.trashItems.first)
+        let back = try await s.restore(trashed)
+        #expect(s.annotationStore.load(back).first?.id == item.id)
+
+        try await s.moveToTrash(back)
+        try s.emptyTrash()
+        #expect(!tmp.exists(".nmw/trash/.annotations"))
+    }
+
+    @Test func orphansKeepTheirCommentAndReloadFindsMovedText() throws {
+        let tmp = try TempFolder()
+        defer { tmp.delete() }
+        let notes = NoteAnnotations(store: AnnotationStore(notebook: Notebook(root: tmp.url)), path: p("n.md"))
+        let text = "first line\nsecond brown fox line"
+        notes.reload(in: text)
+        let r = (text as NSString).range(of: "brown fox")
+        let item = try #require(notes.add(range: r, in: text, comment: "check"))
+
+        // The editor reports the highlight after typing above it.
+        let typed = "NEW\n" + text
+        notes.editorMoved([EditorHighlight(id: item.id, range: NSRange(location: r.location + 4, length: r.length), color: .yellow)], text: typed)
+        #expect(notes.ranges[item.id] == NSRange(location: r.location + 4, length: r.length))
+
+        // The text was deleted: orphaned, comment kept, and not re-attached to a lookalike.
+        notes.editorMoved([], text: "something else")
+        #expect(notes.orphans.map(\.comment) == ["check"])
+
+        // A change from outside re-resolves everything from the anchors.
+        notes.reload(in: "intro " + typed)
+        #expect(notes.ranges[item.id] != nil)
+    }
+
     @Test func foldersCanBeCreatedRenamedAndTrashed() async throws {
         let (tmp, s) = try await session()
         defer { s.stop(); tmp.delete() }
