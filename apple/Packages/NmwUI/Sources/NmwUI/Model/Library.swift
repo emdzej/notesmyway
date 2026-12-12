@@ -10,6 +10,9 @@
 import Foundation
 import NmwCore
 import Observation
+#if os(macOS)
+import AppKit
+#endif
 
 @MainActor
 @Observable
@@ -122,8 +125,9 @@ public final class Library {
 
     /// Opens a `.md` file from Finder / Files: in its notebook if it's in
     /// one the library knows, otherwise standalone.
-    public func open(file url: URL) {
-        for entry in entries {
+    /// `viewerOnly`: skip the notebook lookup (a Finder double-click on the Mac opens just the note).
+    public func open(file url: URL, viewerOnly: Bool = false) {
+        for entry in entries where !viewerOnly {
             if let path = Notebook(root: entry.url).path(for: url), let session = session(for: entry.id) {
                 selectedID = entry.id
                 session.scope = .folder(path.parent)
@@ -134,6 +138,26 @@ public final class Library {
         _ = url.startAccessingSecurityScopedResource()
         if !pendingStandaloneFiles.contains(url) { pendingStandaloneFiles.append(url) }
     }
+
+    #if os(macOS)
+    private let launchDate = Date()
+
+    /// Finder double-click on a `.md` file: just the note's window. On a cold launch the notebook window
+    /// is closed once the note is up (the note window is opened by the notebook window's view).
+    public func openFromFinder(_ url: URL) {
+        open(file: url, viewerOnly: true)
+        guard Date().timeIntervalSince(launchDate) < 5 else { return }
+        func isID(_ w: NSWindow, _ id: String) -> Bool { w.identifier?.rawValue.hasPrefix(id) == true }
+        Task { @MainActor in
+            for _ in 0..<40 {
+                try? await Task.sleep(for: .milliseconds(100))
+                guard NSApp.windows.contains(where: { isID($0, NmwScenes.standaloneWindowID) && $0.isVisible }) else { continue }
+                for w in NSApp.windows where isID(w, "main") { w.close() }
+                return
+            }
+        }
+    }
+    #endif
 
     /// Moves a note to another notebook in the library (into `folder` there),
     /// with the attachments it links to in its attachment folder. Links from

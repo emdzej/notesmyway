@@ -64,7 +64,13 @@ public struct LibraryView: View {
         // `notesmyway://` links (widgets, Shortcuts), a theme file, else a Markdown file.
         .onOpenURL { url in
             if ThemeInstaller.isTheme(url) { ThemeInstaller.shared.open(url) }
-            else if !library.handle(url) { library.open(file: url) }
+            else if !library.handle(url) {
+                #if os(macOS)
+                library.openFromFinder(url)
+                #else
+                library.open(file: url)
+                #endif
+            }
         }
         .themeInstallAlerts()
         .onContinueUserActivity(CSSearchableItemActionType) { library.handle(spotlightActivity: $0) }
@@ -515,7 +521,8 @@ public final class NmwAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     public func application(_ application: NSApplication, open urls: [URL]) {
-        for url in urls where !library.handle(url) { library.open(file: url) }
+        // SwiftUI's `.onOpenURL` normally gets these first; this is the fallback.
+        for url in urls where !library.handle(url) { library.openFromFinder(url) }
     }
 
     public func applicationWillTerminate(_ notification: Notification) {
