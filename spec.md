@@ -202,6 +202,11 @@ Notebook notes only; standalone files have none. The files sync with the folder.
 - **Editor:** highlights are drawn behind the text without changing it. Mac and iPad show comments in a right
   margin aligned to the highlight; iPhone uses a popover. Create from the selection menu, a shortcut or the
   toolbar; the inspector lists them all.
+- **Export (review):** Note › Export Highlights… produces Markdown (`AnnotationExport`): the title, then each
+  highlight as a block quote followed by its comment, in reading order and grouped under the heading it sits
+  below; highlights that can't be found go last under "Not found in the text". Options: only highlights with a
+  comment, and color names. Copy, Share or save as `<note> – Highlights.md`. The note's PDF/HTML export can
+  include the highlights as an option.
 
 ## 4. Editor
 

@@ -88,3 +88,26 @@ struct AnnotationTests {
         #expect(store.load(try #require(NotebookPath("Z/B/n.md"))).count == 1)
     }
 }
+
+@Suite("Annotation export")
+struct AnnotationExportTests {
+    @Test func reviewIsInReadingOrderUnderHeadings() throws {
+        let text = "# Book\n\n## Chapter 1\n\nAlpha beta gamma.\n\n## Chapter 2\n\nDelta epsilon."
+        func note(_ q: String, _ c: String) throws -> Annotation {
+            let r = (text as NSString).range(of: q)
+            return Annotation(comment: c, anchor: try #require(TextAnchor(range: r, in: text)))
+        }
+        let list = [try note("epsilon", "second"), try note("beta", "first"), try note("Delta", "")]
+        let md = AnnotationExport.markdown(title: "Review", text: text, annotations: list)
+        #expect(md == "# Review\n\n## Chapter 1\n\n> beta\n\nfirst\n\n## Chapter 2\n\n> Delta\n\n> epsilon\n\nsecond\n")
+        let only = AnnotationExport.markdown(title: "Review", text: text, annotations: list, options: .init(commentedOnly: true))
+        #expect(!only.contains("Delta"))
+    }
+
+    @Test func orphansAreListedAtTheEnd() throws {
+        let text = "Some text"
+        let gone = Annotation(comment: "lost", anchor: TextAnchor(quote: "vanished", prefix: "", suffix: "", offset: 0))
+        let md = AnnotationExport.markdown(title: "T", text: text, annotations: [gone])
+        #expect(md.contains("## Not found in the text") && md.contains("> vanished") && md.contains("lost"))
+    }
+}
