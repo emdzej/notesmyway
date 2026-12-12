@@ -1,0 +1,90 @@
+import Foundation
+import Testing
+@testable import NmwCore
+
+@Suite("Annotations")
+struct AnnotationTests {
+    private func range(of s: String, in text: String, nth: Int = 0) -> NSRange {
+        var r = NSRange(location: 0, length: 0)
+        var from = 0
+        for _ in 0...nth {
+            r = (text as NSString).range(of: s, range: NSRange(location: from, length: (text as NSString).length - from))
+            from = r.location + 1
+        }
+        return r
+    }
+
+    @Test func anchorResolvesWhereItWas() throws {
+        let text = "# Title\n\nThe quick brown fox jumps over the lazy dog."
+        let r = range(of: "brown fox", in: text)
+        let anchor = try #require(TextAnchor(range: r, in: text))
+        #expect(anchor.resolve(in: text) == r)
+    }
+
+    @Test func anchorFollowsTextInsertedAbove() throws {
+        let text = "Intro.\n\nThe quick brown fox jumps."
+        let anchor = try #require(TextAnchor(range: range(of: "brown fox", in: text), in: text))
+        let edited = "A new paragraph before it, with 😀 emoji.\n\n" + text
+        let found = try #require(anchor.resolve(in: edited))
+        #expect((edited as NSString).substring(with: found) == "brown fox")
+    }
+
+    @Test func repeatedQuotePicksTheOneWithMatchingContext() throws {
+        let text = "alpha cat omega. beta cat gamma. delta cat sigma."
+        let second = range(of: "cat", in: text, nth: 1)
+        let anchor = try #require(TextAnchor(range: second, in: text))
+        let edited = "Extra line.\n" + text
+        let found = try #require(anchor.resolve(in: edited))
+        let ns = edited as NSString
+        #expect(ns.substring(with: NSRange(location: found.location - 5, length: 8)) == "beta cat")
+    }
+
+    @Test func deletedTextOrphansTheAnchor() throws {
+        let text = "Keep this. Remove this part. Keep that."
+        let anchor = try #require(TextAnchor(range: range(of: "Remove this part", in: text), in: text))
+        #expect(anchor.resolve(in: "Keep this. Keep that.") == nil)
+    }
+
+    @Test func reanchorMovesOffsetsAlong() throws {
+        let text = "one two three"
+        var list = [Annotation(anchor: try #require(TextAnchor(range: range(of: "two", in: text), in: text)))]
+        let edited = ">>> " + text
+        let ranges = list.reanchor(in: edited)
+        #expect(ranges[list[0].id] == range(of: "two", in: edited))
+        #expect(list[0].anchor.offset == range(of: "two", in: edited).location)
+    }
+
+    @Test func storeRoundTripsAndFollowsMoves() throws {
+        let folder = try TempFolder()
+        defer { folder.delete() }
+        try folder.write("Projects/Idea.md", "Some text here")
+        let notebook = Notebook(root: folder.url)
+        let store = AnnotationStore(notebook: notebook)
+        let note = try #require(NotebookPath("Projects/Idea.md"))
+        let anchor = try #require(TextAnchor(range: NSRange(location: 5, length: 4), in: "Some text here"))
+        try store.save([Annotation(color: 2, comment: "hello", anchor: anchor)], for: note)
+
+        let loaded = store.load(note)
+        #expect(loaded.count == 1 && loaded[0].comment == "hello" && loaded[0].color == 2)
+
+        let moved = try #require(NotebookPath("Archive/Idea.md"))
+        store.move(from: note, to: moved)
+        #expect(store.load(note).isEmpty)
+        #expect(store.load(moved).first?.comment == "hello")
+        #expect(!FileManager.default.fileExists(atPath: store.folder.appending(path: "Projects").path))
+
+        try store.save([], for: moved)
+        #expect(((try? FileManager.default.contentsOfDirectory(atPath: store.folder.path)) ?? []).isEmpty)
+    }
+
+    @Test func movingAFolderMovesItsAnnotations() throws {
+        let folder = try TempFolder()
+        defer { folder.delete() }
+        let store = AnnotationStore(notebook: Notebook(root: folder.url))
+        let note = try #require(NotebookPath("A/B/n.md"))
+        let anchor = try #require(TextAnchor(range: NSRange(location: 0, length: 3), in: "abc def"))
+        try store.save([Annotation(anchor: anchor)], for: note)
+        store.move(from: try #require(NotebookPath("A")), to: try #require(NotebookPath("Z")))
+        #expect(store.load(try #require(NotebookPath("Z/B/n.md"))).count == 1)
+    }
+}

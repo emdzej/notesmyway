@@ -69,6 +69,8 @@ nmw/
     trash/                      soft-deleted notes and folders, kept 30 days ("Recently Deleted")
       <unix time> <path, / as " - ">   one item per trashed note or folder
       .index.json               item name → original path (exact restore)
+    annotations/                highlights and side notes, one JSON file per note (§3.6)
+      Projects/Idea.md.json
 ```
 
 **Attachments** are configurable per notebook (Settings window on macOS, "Notebook Settings…" on iOS), stored in `.nmw/config.json`:
@@ -175,6 +177,31 @@ A `{…}` block directly after an image or a link carries display attributes. Th
 - Other renderers show the `{…}` text after the link or image, but the link itself still works.
 
 ---
+
+### 3.6 Highlights and side notes
+
+Highlights (with an optional comment, the side note) are stored outside the note, in
+`.nmw/annotations/<note path>.json`, so the Markdown stays plain and any other app sees the note as it is.
+Notebook notes only; standalone files have none. The files sync with the folder.
+
+```json
+{ "version": 1,
+  "annotations": [
+    { "id": "…", "color": 0, "comment": "Check this with Anna", "created": "…", "modified": "…",
+      "anchor": { "quote": "brown fox", "prefix": "…32 chars before", "suffix": "32 chars after…", "offset": 412 } } ] }
+```
+
+- **Anchor:** the quoted text with up to 32 UTF-16 units of context either side, plus the last known offset
+  (a hint). It resolves to the occurrence whose context matches best, then the one nearest the offset. This
+  survives edits above, below and around the highlight, here or in another app.
+- **Orphans:** when the quote is gone, the annotation is kept and listed as "not found" with its comment; the
+  user can re-attach it to a new selection or delete it. Nothing is dropped silently.
+- **Colors:** four, from the theme (`color` is an index).
+- **Follows the note:** rename, move, folder moves and delete go through `AnnotationStore.move/remove`; a trashed
+  note's file goes with it.
+- **Editor:** highlights are drawn behind the text without changing it. Mac and iPad show comments in a right
+  margin aligned to the highlight; iPhone uses a popover. Create from the selection menu, a shortcut or the
+  toolbar; the inspector lists them all.
 
 ## 4. Editor
 
