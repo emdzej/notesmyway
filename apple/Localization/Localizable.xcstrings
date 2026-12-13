@@ -5651,6 +5651,28 @@
           }
         }
       }
+    },
+    "Export Side Notes…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksportuj notatki z marginesu…"
+          }
+        }
+      }
+    },
+    "Highlight (⇧⌘H) or add a side note (⌥⌘H)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakreśl (⇧⌘H) lub dodaj notatkę na marginesie (⌥⌘H)"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -78,7 +78,7 @@ private struct AnnotationCard: View {
                 .padding(8)
                 .background(.background.secondary, in: RoundedRectangle(cornerRadius: 8))
                 .overlay(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 2).fill(NoteAnnotations.color(item.color)).frame(width: 3).padding(.vertical, 6)
+                    RoundedRectangle(cornerRadius: 2).fill(NoteAnnotations.color(NoteAnnotations.sideNoteColor)).frame(width: 3).padding(.vertical, 6)
                 }
                 .contentShape(Rectangle())
         }
@@ -107,14 +107,6 @@ struct AnnotationEditor: View {
                     .background(.background.secondary, in: RoundedRectangle(cornerRadius: 6))
                     .onChange(of: comment) { _, new in if loaded { annotations.update(id, comment: new) } }
                 HStack {
-                    ForEach(0..<Annotation.colorCount, id: \.self) { index in
-                        Button { annotations.update(id, color: index) } label: {
-                            Circle().fill(NoteAnnotations.color(index)).frame(width: 18, height: 18)
-                                .overlay { if item.color == index { Image(systemName: "checkmark").font(.system(size: 9, weight: .bold)).foregroundStyle(.black.opacity(0.7)) } }
-                        }
-                        .buttonStyle(.plain)
-                        .help(NoteAnnotations.colorNames[index])
-                    }
                     Spacer()
                     Button(role: .destructive) { annotations.remove(id); done() } label: { Image(systemName: "trash") }
                         .help("Remove Highlight")
@@ -162,7 +154,7 @@ struct AnnotationSection: View {
 
     private func row(_ item: Annotation) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            RoundedRectangle(cornerRadius: 2).fill(NoteAnnotations.color(item.color)).frame(width: 4)
+            RoundedRectangle(cornerRadius: 2).fill(NoteAnnotations.color(NoteAnnotations.sideNoteColor)).frame(width: 4)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.anchor.quote).lineLimit(2)
                 if !item.comment.isEmpty {
@@ -204,13 +196,12 @@ struct ExportHighlightsSheet: View {
     let text: String
     @Environment(\.dismiss) private var dismiss
     @AppStorage("nmw.export.commentedOnly") private var commentedOnly = false
-    @AppStorage("nmw.export.colors") private var showColors = false
     @AppStorage("nmw.export.anchors") private var includeAnchors = false
     @State private var saving = false
 
     private var markdown: String {
         AnnotationExport.markdown(title: String(localized: "Highlights: \(title)"), text: text, annotations: annotations.items,
-                                  options: .init(commentedOnly: commentedOnly, showColors: showColors, includeAnchors: includeAnchors),
+                                  options: .init(commentedOnly: commentedOnly, showColors: false, includeAnchors: includeAnchors),
                                   colorNames: NoteAnnotations.colorNames)
     }
 
@@ -218,7 +209,6 @@ struct ExportHighlightsSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Export Highlights").font(.headline)
             Toggle("Only highlights with a side note", isOn: $commentedOnly)
-            Toggle("Include color names", isOn: $showColors)
             Toggle("Include raw anchors for matching", isOn: $includeAnchors)
             Text("Anchors are added as hidden comments with the quoted text and its surroundings, so a script can find each passage again.")
                 .font(.caption).foregroundStyle(.secondary)

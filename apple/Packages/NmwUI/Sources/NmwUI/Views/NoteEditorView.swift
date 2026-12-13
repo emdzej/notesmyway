@@ -187,9 +187,7 @@ struct NoteEditorView: View {
                 Menu {
                     Button("Find in Note", systemImage: "magnifyingglass") { controller.showFind() }
                     Button("Find and Replace", systemImage: "arrow.left.arrow.right") { controller.showFind(replacing: true) }
-                    if annotations != nil {
-                        Menu("Highlight", systemImage: "highlighter") { highlightMenuItems }
-                    }
+                    Menu("Highlight", systemImage: "highlighter") { highlightMenuItems }
                     if let reading, sizeClass == .regular {
                         Toggle("Reading Mode", systemImage: "book", isOn: reading)
                     }
@@ -232,11 +230,9 @@ struct NoteEditorView: View {
                         .help(reading.wrappedValue ? "Exit Reading Mode (⌃⌘R)" : "Reading Mode (⌃⌘R)")
                 }
             }
-            if annotations != nil {
-                ToolbarItem {
-                    Menu { highlightMenuItems } label: { Label("Highlight", systemImage: "highlighter") }
-                        .help("Highlight the selection (⇧⌘H)")
-                }
+            ToolbarItem {
+                Menu { highlightMenuItems } label: { Label("Highlight", systemImage: "highlighter") }
+                    .help("Highlight (⇧⌘H) or add a side note (⌥⌘H)")
             }
             ToolbarItem {
                 Button { mode = effectiveMode == .source ? .formatted : .source } label: {
@@ -340,18 +336,16 @@ struct NoteEditorView: View {
         }
         // Right-click on the Mac, the edit menu on iPhone and iPad: highlight in a color, or add a side note.
         controller.selectionMenu = {
-            guard canFormat, annotations != nil else { return [] }
-            return [
-                EditorMenuEntry(title: String(localized: "Highlight"), systemImage: "highlighter",
-                                children: (0..<Annotation.colorCount).map { index in
-                                    EditorMenuEntry(title: NoteAnnotations.colorNames[index], systemImage: "circle.fill") {
-                                        highlightSelection(color: index, editing: false)
-                                    }
-                                }),
-                EditorMenuEntry(title: String(localized: "Add Side Note"), systemImage: "text.bubble") {
-                    highlightSelection(color: 0)
-                },
-            ]
+            guard canFormat else { return [] }
+            var entries = [EditorMenuEntry(title: String(localized: "Highlight"), systemImage: "highlighter") {
+                controller.toggle(.mark)
+            }]
+            if annotations != nil {
+                entries.append(EditorMenuEntry(title: String(localized: "Add Side Note"), systemImage: "text.bubble") {
+                    highlightSelection(color: NoteAnnotations.sideNoteColor)
+                })
+            }
+            return entries
         }
         settleHighlights()
     }
@@ -368,18 +362,20 @@ struct NoteEditorView: View {
     }
 
     @ViewBuilder private var highlightMenuItems: some View {
-        ForEach(0..<Annotation.colorCount, id: \.self) { index in
-            Button { highlightSelection(color: index) } label: {
-                Label(NoteAnnotations.colorNames[index], systemImage: "circle.fill")
-                    .foregroundStyle(NoteAnnotations.color(index))
-            }
-            .modifier(FirstColorShortcut(isFirst: index == 0))
-            .disabled(!canHighlight)
+        Button("Highlight", systemImage: "highlighter") { controller.toggle(.mark) }
+            .keyboardShortcut("h", modifiers: [.command, .shift])
+            .disabled(!canFormat || controller.selection.length == 0)
+        if annotations != nil {
+            Button("Add Side Note", systemImage: "text.bubble") { highlightSelection(color: NoteAnnotations.sideNoteColor) }
+                .keyboardShortcut("h", modifiers: [.command, .option])
+                .disabled(!canHighlight)
         }
-        Divider()
-        Toggle("Show Side Notes", isOn: $showsSideNotes)
-        Button("Export Highlights…", systemImage: "square.and.arrow.up") { exportingHighlights = true }
-            .disabled(annotations?.items.isEmpty ?? true)
+        if annotations != nil {
+            Divider()
+            Toggle("Show Side Notes", isOn: $showsSideNotes)
+            Button("Export Side Notes…", systemImage: "square.and.arrow.up") { exportingHighlights = true }
+                .disabled(annotations?.items.isEmpty ?? true)
+        }
     }
 
     // MARK: Print, PDF, Share
@@ -677,9 +673,3 @@ struct NotePicker: View {
 }
 
 /// ⇧⌘H on the first highlight color.
-private struct FirstColorShortcut: ViewModifier {
-    let isFirst: Bool
-    func body(content: Content) -> some View {
-        if isFirst { content.keyboardShortcut("h", modifiers: [.command, .shift]) } else { content }
-    }
-}

@@ -35,6 +35,10 @@ public final class NoteAnnotations {
 
     // MARK: Colors
 
+    /// Side notes have one color, blue; plain highlights (`==text==` in the note) are yellow. The stored
+    /// `color` field is kept for old files but isn't shown.
+    public static let sideNoteColor = 2
+
     public static let colorNames = [String(localized: "Yellow"), String(localized: "Green"), String(localized: "Blue"), String(localized: "Pink")]
 
     public static func color(_ index: Int) -> Color { swiftUIColor(platformColor(index, alpha: 1)) }
@@ -58,7 +62,7 @@ public final class NoteAnnotations {
     /// What the editor should paint now.
     public var highlights: [EditorHighlight] {
         items.compactMap { a in
-            ranges[a.id].map { EditorHighlight(id: a.id, range: $0, color: Self.platformColor(a.color)) }
+            ranges[a.id].map { EditorHighlight(id: a.id, range: $0, color: Self.platformColor(Self.sideNoteColor)) }
         }
     }
 
@@ -70,7 +74,7 @@ public final class NoteAnnotations {
 
     /// Highlights `range` of `text`. Returns it, or nil for an empty selection.
     @discardableResult
-    public func add(range: NSRange, in text: String, color: Int = 0, comment: String = "") -> Annotation? {
+    public func add(range: NSRange, in text: String, color: Int = NoteAnnotations.sideNoteColor, comment: String = "") -> Annotation? {
         guard let anchor = TextAnchor(range: range, in: text) else { return nil }
         let annotation = Annotation(color: color, comment: comment, anchor: anchor)
         items.append(annotation)

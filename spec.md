@@ -180,7 +180,12 @@ A `{…}` block directly after an image or a link carries display attributes. Th
 
 ### 3.6 Highlights and side notes
 
-Highlights (with an optional comment, the side note) are stored outside the note, in
+Two kinds, each with its own color:
+
+- **Highlight:** `==text==` in the note itself, as Obsidian does (yellow). Part of the Markdown, so it travels with
+  the file and any app that knows the syntax shows it. Toggle from the selection menu, Highlight menu or ⇧⌘H;
+  works in standalone files too. The markers hide off the caret line; HTML export writes `<mark>`.
+- **Side note** (a remark on a passage): stored outside the note, in
 `.nmw/annotations/<note path>.json`, so the Markdown stays plain and any other app sees the note as it is.
 Notebook notes only; standalone files have none. The files sync with the folder.
 
@@ -196,16 +201,16 @@ Notebook notes only; standalone files have none. The files sync with the folder.
   survives edits above, below and around the highlight, here or in another app.
 - **Orphans:** when the quote is gone, the annotation is kept and listed as "not found" with its comment; the
   user can re-attach it to a new selection or delete it. Nothing is dropped silently.
-- **Colors:** four, from the theme (`color` is an index).
+- **Color:** side notes are blue, highlights yellow. (`color` stays in the file for old data; it isn't shown.)
 - **Follows the note:** rename, move, folder moves and delete go through `AnnotationStore.move/remove`; a trashed
   note's file goes with it.
 - **Editor:** highlights are drawn behind the text without changing it. Mac and iPad show comments in a right
-  margin aligned to the highlight; iPhone uses a popover. Create from the selection menu, a shortcut or the
-  toolbar; the inspector lists them all.
-- **Export (review):** Note › Export Highlights… produces Markdown (`AnnotationExport`): the title, then each
+  margin aligned to the highlight; iPhone uses a popover. Create with Add Side Note (selection menu, ⌥⌘H or the
+  toolbar); the inspector lists them all.
+- **Export (review):** Export Side Notes… (Highlight menu) produces Markdown (`AnnotationExport`): the title, then each
   highlight as a block quote followed by its comment, in reading order and grouped under the heading it sits
-  below; highlights that can't be found go last under "Not found in the text". Options: only highlights with a
-  comment, color names, and raw anchors (after each entry an invisible `<!-- nmw-anchor: {id, color, quote,
+  below; highlights that can't be found go last under "Not found in the text". Options: only side notes with a
+  comment, and raw anchors (after each entry an invisible `<!-- nmw-anchor: {id, color, quote,
   prefix, suffix, offset} -->` comment, with `<` `>` escaped, so a script can match the highlight to the text). Copy, Share or save as `<note> – Highlights.md`. The note's PDF/HTML export can
   include the highlights as an option.
 
