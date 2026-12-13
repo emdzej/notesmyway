@@ -97,6 +97,7 @@ struct AnnotationEditor: View {
     let done: () -> Void
     @State private var comment = ""
     @State private var loaded = false
+    @FocusState private var focused: Bool
 
     var body: some View {
         if let item = annotations.annotation(id) {
@@ -107,6 +108,7 @@ struct AnnotationEditor: View {
                 TextEditor(text: $comment)
                     .font(.body)
                     .frame(height: 100)
+                    .focused($focused)
                     .scrollContentBackground(.hidden)
                     .background(.background.secondary, in: RoundedRectangle(cornerRadius: 6))
                     .onChange(of: comment) { _, new in if loaded { annotations.update(id, comment: new) } }
@@ -122,6 +124,12 @@ struct AnnotationEditor: View {
             // a few points wide with the quote cut to "— Pr…".
             .frame(width: 292)
             .onAppear { comment = item.comment; loaded = true }
+            // A popover doesn't focus its field by itself, and typing then went into the note behind it
+            // (and, with a highlight there, crashed). A beat for the presentation to finish first.
+            .task {
+                try? await Task.sleep(for: .milliseconds(200))
+                focused = true
+            }
         }
     }
 }
