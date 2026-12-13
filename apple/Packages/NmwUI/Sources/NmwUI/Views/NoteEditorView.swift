@@ -350,8 +350,6 @@ struct NoteEditorView: View {
         settleHighlights()
     }
 
-    private var canHighlight: Bool { canFormat && annotations != nil && (controller.selection.length > 0) }
-
     /// Highlights the selection and opens its side note.
     private func highlightSelection(color: Int, editing: Bool = true) {
         guard let annotations, canFormat, let range = controller.selectedRange, range.length > 0,
@@ -364,11 +362,11 @@ struct NoteEditorView: View {
     @ViewBuilder private var highlightMenuItems: some View {
         Button("Highlight", systemImage: "highlighter") { controller.toggle(.mark) }
             .keyboardShortcut("y", modifiers: [.command, .shift])
-            .disabled(!canFormat || controller.selection.length == 0)
+            .disabled(!canFormat)
         if annotations != nil {
             Button("Add Side Note", systemImage: "text.bubble") { highlightSelection(color: NoteAnnotations.sideNoteColor) }
                 .keyboardShortcut("m", modifiers: [.command, .control])
-                .disabled(!canHighlight)
+                .disabled(!canFormat)
         }
         if annotations != nil {
             Divider()
@@ -380,9 +378,7 @@ struct NoteEditorView: View {
 
     // MARK: Print, PDF, Share
 
-    private var shareTitle: String {
-        NoteMetadata(markdown: model.text, fileName: model.url.deletingPathExtension().lastPathComponent).title
-    }
+    private var shareTitle: String { model.shareTitle }
 
     private func makeExporter() -> NoteExporter {
         NoteExporter(markdown: model.text, title: shareTitle, context: context)
@@ -539,19 +535,34 @@ struct NoteInspector: View {
     }
 }
 
+/// The statistics of the whole note: redrawn only when the text changes, not with every caret move.
+private struct DocumentCount: View, Equatable {
+    let text: String
+    var body: some View { Text(WordCountFooter.summary(TextStatistics(markdown: text))) }
+}
+
+/// The selection's statistics; the one part that follows the caret.
+private struct SelectionCount: View {
+    let text: String
+    let controller: MarkdownEditorController
+    var body: some View {
+        if let range = Optional(controller.selection), range.length > 0, NSMaxRange(range) <= (text as NSString).length {
+            Text("Selection: \(WordCountFooter.summary(TextStatistics(markdown: (text as NSString).substring(with: range))))")
+        }
+    }
+}
+
 /// Words and characters in the note, and in the selection when there is one.
-/// Its own view: the selection changes with every caret move, and only this
-/// should redraw for it.
+/// Its own view: the selection changes with every caret move, and only the
+/// selection's part should redraw for it.
 struct WordCountFooter: View {
     let text: String
     let controller: MarkdownEditorController?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(Self.summary(TextStatistics(markdown: text)))
-            if let selected {
-                Text("Selection: \(Self.summary(TextStatistics(markdown: selected)))")
-            }
+            DocumentCount(text: text)
+            if let controller { SelectionCount(text: text, controller: controller) }
         }
         .font(.caption)
         .foregroundStyle(.secondary)
@@ -559,13 +570,6 @@ struct WordCountFooter: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
-    }
-
-    private var selected: String? {
-        guard let range = controller?.selection, range.length > 0 else { return nil }
-        let ns = text as NSString
-        guard NSMaxRange(range) <= ns.length else { return nil }
-        return ns.substring(with: range)
     }
 
     static func summary(_ stats: TextStatistics) -> String {

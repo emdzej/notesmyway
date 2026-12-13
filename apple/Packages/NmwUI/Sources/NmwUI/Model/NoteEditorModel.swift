@@ -31,6 +31,17 @@ public final class NoteEditorModel {
     /// (caret, scroll, keyboard) survives a rename.
     public let documentID = UUID().uuidString
     /// The editor's text. Setting it schedules a save.
+    @ObservationIgnored private var cachedTitle: (text: String, url: URL, title: String)?
+
+    /// The note's title (first heading, else the file name), recomputed only when the text or name changed:
+    /// views ask for it on every redraw, and a caret move shouldn't parse the whole note.
+    var shareTitle: String {
+        if let cached = cachedTitle, cached.url == url, cached.text == text { return cached.title }
+        let title = NoteMetadata(markdown: text, fileName: url.deletingPathExtension().lastPathComponent).title
+        cachedTitle = (text, url, title)
+        return title
+    }
+
     public var text: String = "" {
         didSet { if text != oldValue, !isApplyingDisk { scheduleSave() } }
     }
