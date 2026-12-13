@@ -142,6 +142,21 @@ public final class Library {
     #if os(macOS)
     private let launchDate = Date()
 
+    /// Launched by opening a file: keeps the notebook window invisible from the moment it's created until
+    /// the note's window is up (then `openFromFinder` closes it), so it never flashes. If no note window
+    /// shows up within 4 s, the notebook window is brought back.
+    public func hideNotebookWindowsForFileLaunch() {
+        Task { @MainActor in
+            for _ in 0..<400 {
+                let windows = NSApp.windows
+                if windows.contains(where: { $0.identifier?.rawValue.hasPrefix(NmwScenes.standaloneWindowID) == true && $0.isVisible }) { return }
+                for w in windows where w.identifier?.rawValue.hasPrefix("main") == true { w.alphaValue = 0 }
+                try? await Task.sleep(for: .milliseconds(10))
+            }
+            for w in NSApp.windows where w.identifier?.rawValue.hasPrefix("main") == true { w.alphaValue = 1 }
+        }
+    }
+
     /// Finder double-click on a `.md` file: just the note's window. On a cold launch the notebook window
     /// is closed once the note is up (the note window is opened by the notebook window's view).
     public func openFromFinder(_ url: URL) {

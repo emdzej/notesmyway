@@ -511,6 +511,10 @@ public final class NmwAppDelegate: NSObject, NSApplicationDelegate {
     private var zoomKeyMonitor: Any?
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
+        // Launched by a file (Finder double-click): the notebook window must not show first.
+        if (notification.userInfo?[NSApplication.launchIsDefaultUserInfoKey] as? Bool) == false {
+            library.hideNotebookWindowsForFileLaunch()
+        }
         // View › Zoom In is ⌘+, which takes ⇧ on most layouts; take plain ⌘= too, as Safari does.
         zoomKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             guard event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
