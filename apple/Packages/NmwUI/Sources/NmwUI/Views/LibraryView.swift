@@ -421,6 +421,7 @@ struct NmwCommands: Commands {
             Button("Bold", systemImage: "bold") { editor?.toggle(.bold) }.keyboardShortcut("b")
             Button("Italic", systemImage: "italic") { editor?.toggle(.italic) }.keyboardShortcut("i")
             Button("Strikethrough", systemImage: "strikethrough") { editor?.toggle(.strikethrough) }.keyboardShortcut("x", modifiers: [.command, .shift])
+            Button("Highlight", systemImage: "highlighter") { editor?.toggle(.mark) }.keyboardShortcut("y", modifiers: [.command, .shift])
             Button("Code", systemImage: "chevron.left.forwardslash.chevron.right") { editor?.toggle(.code) }.keyboardShortcut("e")
             Divider()
             Button("Checklist", systemImage: "checklist") { editor?.setBlockStyle(.task) }.keyboardShortcut("l", modifiers: [.command, .shift])

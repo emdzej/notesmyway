@@ -38,6 +38,7 @@ struct StylePanel: View {
                 inline("bold", .bold)
                 inline("italic", .italic)
                 inline("strikethrough", .strikethrough)
+                inline("highlighter", .mark)
                 inline("chevron.left.forwardslash.chevron.right", .code)
             }
             HStack(spacing: 8) {

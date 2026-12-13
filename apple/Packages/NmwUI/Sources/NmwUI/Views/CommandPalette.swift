@@ -251,6 +251,7 @@ struct CommandPalette: View {
             inline("bold", "Bold", "bold", "⌘B", .bold),
             inline("italic", "Italic", "italic", "⌘I", .italic),
             inline("strike", "Strikethrough", "strikethrough", "⇧⌘X", .strikethrough),
+            inline("mark", "Highlight", "highlighter", "⇧⌘Y", .mark),
             inline("code", "Code", "chevron.left.forwardslash.chevron.right", "⌘E", .code),
             block("checklist", "Checklist", "checklist", "⇧⌘L", .task),
             block("bullets", "Bulleted List", "list.bullet", "⇧⌘7", .bullet),

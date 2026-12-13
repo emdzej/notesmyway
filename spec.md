@@ -183,7 +183,7 @@ A `{…}` block directly after an image or a link carries display attributes. Th
 Two kinds, each with its own color:
 
 - **Highlight:** `==text==` in the note itself, as Obsidian does (yellow). Part of the Markdown, so it travels with
-  the file and any app that knows the syntax shows it. Toggle from the selection menu, Highlight menu or ⇧⌘H;
+  the file and any app that knows the syntax shows it. Toggle from the selection menu, Format menu, Highlight menu or ⇧⌘Y, and the Aa panel;
   works in standalone files too. The markers hide off the caret line; HTML export writes `<mark>`.
 - **Side note** (a remark on a passage): stored outside the note, in
 `.nmw/annotations/<note path>.json`, so the Markdown stays plain and any other app sees the note as it is.
@@ -205,7 +205,7 @@ Notebook notes only; standalone files have none. The files sync with the folder.
 - **Follows the note:** rename, move, folder moves and delete go through `AnnotationStore.move/remove`; a trashed
   note's file goes with it.
 - **Editor:** highlights are drawn behind the text without changing it. Mac and iPad show comments in a right
-  margin aligned to the highlight; iPhone uses a popover. Create with Add Side Note (selection menu, ⌥⌘H or the
+  margin aligned to the highlight; iPhone uses a popover. Create with Add Side Note (selection menu, ⌃⌘M or the
   toolbar); the inspector lists them all.
 - **Export (review):** Export Side Notes… (Highlight menu) produces Markdown (`AnnotationExport`): the title, then each
   highlight as a block quote followed by its comment, in reading order and grouped under the heading it sits

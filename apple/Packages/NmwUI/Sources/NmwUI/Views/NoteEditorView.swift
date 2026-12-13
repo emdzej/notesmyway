@@ -232,7 +232,7 @@ struct NoteEditorView: View {
             }
             ToolbarItem {
                 Menu { highlightMenuItems } label: { Label("Highlight", systemImage: "highlighter") }
-                    .help("Highlight (⇧⌘H) or add a side note (⌥⌘H)")
+                    .help("Highlight (⇧⌘Y) or add a side note (⌃⌘M)")
             }
             ToolbarItem {
                 Button { mode = effectiveMode == .source ? .formatted : .source } label: {
@@ -363,11 +363,11 @@ struct NoteEditorView: View {
 
     @ViewBuilder private var highlightMenuItems: some View {
         Button("Highlight", systemImage: "highlighter") { controller.toggle(.mark) }
-            .keyboardShortcut("h", modifiers: [.command, .shift])
+            .keyboardShortcut("y", modifiers: [.command, .shift])
             .disabled(!canFormat || controller.selection.length == 0)
         if annotations != nil {
             Button("Add Side Note", systemImage: "text.bubble") { highlightSelection(color: NoteAnnotations.sideNoteColor) }
-                .keyboardShortcut("h", modifiers: [.command, .option])
+                .keyboardShortcut("m", modifiers: [.command, .control])
                 .disabled(!canHighlight)
         }
         if annotations != nil {
@@ -672,4 +672,3 @@ struct NotePicker: View {
     }
 }
 
-/// ⇧⌘H on the first highlight color.

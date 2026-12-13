@@ -5673,6 +5673,17 @@
           }
         }
       }
+    },
+    "Highlight (⇧⌘Y) or add a side note (⌃⌘M)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakreśl (⇧⌘Y) lub dodaj notatkę na marginesie (⌃⌘M)"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
