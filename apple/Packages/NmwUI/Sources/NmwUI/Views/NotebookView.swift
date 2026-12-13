@@ -40,7 +40,7 @@ struct NotebookView: View {
         }
         .onChange(of: session.selection) { _, new in session.closeEditors(except: new) }
         .onChange(of: session.isReading) { _, reading in
-            withAnimation { columnVisibility = reading ? .detailOnly : .automatic }
+            withAnimation { columnVisibility = reading ? .detailOnly : .all }
         }
         // Bringing the sidebar back by hand (its toolbar button, ⌃⌘S) ends reading mode.
         .onChange(of: columnVisibility) { _, new in
