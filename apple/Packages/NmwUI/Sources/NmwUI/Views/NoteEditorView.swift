@@ -338,18 +338,33 @@ struct NoteEditorView: View {
         controller.onHighlightsShifted = {
             annotations.editorMoved(controller.highlights, text: controller.text ?? "")
         }
+        // Right-click on the Mac, the edit menu on iPhone and iPad: highlight in a color, or add a side note.
+        controller.selectionMenu = {
+            guard canFormat, annotations != nil else { return [] }
+            return [
+                EditorMenuEntry(title: String(localized: "Highlight"), systemImage: "highlighter",
+                                children: (0..<Annotation.colorCount).map { index in
+                                    EditorMenuEntry(title: NoteAnnotations.colorNames[index], systemImage: "circle.fill") {
+                                        highlightSelection(color: index, editing: false)
+                                    }
+                                }),
+                EditorMenuEntry(title: String(localized: "Add Side Note"), systemImage: "text.bubble") {
+                    highlightSelection(color: 0)
+                },
+            ]
+        }
         settleHighlights()
     }
 
     private var canHighlight: Bool { canFormat && annotations != nil && (controller.selection.length > 0) }
 
     /// Highlights the selection and opens its side note.
-    private func highlightSelection(color: Int) {
+    private func highlightSelection(color: Int, editing: Bool = true) {
         guard let annotations, canFormat, let range = controller.selectedRange, range.length > 0,
               let text = controller.text,
               let item = annotations.add(range: range, in: text, color: color) else { return }
         controller.highlights = annotations.highlights
-        editingAnnotation = EditingAnnotation(id: item.id)
+        if editing { editingAnnotation = EditingAnnotation(id: item.id) }
     }
 
     @ViewBuilder private var highlightMenuItems: some View {

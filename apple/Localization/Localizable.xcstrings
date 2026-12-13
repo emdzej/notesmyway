@@ -5640,6 +5640,17 @@
           }
         }
       }
+    },
+    "Add Side Note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj notatkę na marginesie"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
