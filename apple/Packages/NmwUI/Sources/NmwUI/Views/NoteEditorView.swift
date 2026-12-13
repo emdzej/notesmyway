@@ -395,7 +395,10 @@ struct NoteEditorView: View {
         }
         if annotations != nil {
             Divider()
+            #if os(macOS)
+            // On iOS the switch sits in the "…" menu itself, next to this submenu.
             Toggle("Show Side Notes", isOn: $showsSideNotes)
+            #endif
             Button("Export Side Notes…", systemImage: "square.and.arrow.up") { exportingHighlights = true }
                 .disabled(annotations?.items.isEmpty ?? true)
         }
