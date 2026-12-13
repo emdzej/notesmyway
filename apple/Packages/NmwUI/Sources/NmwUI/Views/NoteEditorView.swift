@@ -150,6 +150,8 @@ struct NoteEditorView: View {
         }
         .onChange(of: model.textReplacements) { settleHighlights() }
         .onChange(of: model.isLoaded) { settleHighlights() }
+        // Removing a side note (the popover's trash, the list) takes its highlight off the text too.
+        .onChange(of: annotations?.items.map(\.id) ?? []) { controller.highlights = annotations?.highlights ?? [] }
         // Bars above the text (conflict, errors, folder access).
         .safeAreaInset(edge: .top, spacing: 0) {
             VStack(spacing: 0) {
