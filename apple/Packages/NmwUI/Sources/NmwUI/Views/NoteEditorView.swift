@@ -45,6 +45,9 @@ struct NoteEditorView: View {
     @State private var controller = MarkdownEditorController()
     @State private var showingLinkPicker = false
     @State private var editingAnnotation: EditingAnnotation?
+    /// `showsMargin`, a beat later: the margin narrows the editor, and doing that in the same pass as
+    /// the first side note's highlight crashed UIKit's text layout (iPad).
+    @State private var marginShown = false
     @State private var exportingHighlights = false
     @AppStorage("nmw.showsSideNotes") private var showsSideNotes = true
     #if os(iOS)
@@ -116,6 +119,9 @@ struct NoteEditorView: View {
             }
         }
         .onChange(of: model.text) { old, new in offerLinkCompletion(old: old, new: new) }
+        .onChange(of: showsMargin, initial: true) { _, on in
+            if on { DispatchQueue.main.async { marginShown = true } } else { marginShown = false }
+        }
         // The side note of a highlight: from a click in the text or a card in the margin.
         .popover(item: $editingAnnotation, attachmentAnchor: highlightAnchor) { editing in
             if let annotations {
@@ -135,7 +141,7 @@ struct NoteEditorView: View {
     var body: some View {
         HStack(spacing: 0) {
             editor
-            if showsMargin, let annotations {
+            if marginShown, showsMargin, let annotations {
                 AnnotationMargin(annotations: annotations, controller: controller, editing: $editingAnnotation)
             }
         }

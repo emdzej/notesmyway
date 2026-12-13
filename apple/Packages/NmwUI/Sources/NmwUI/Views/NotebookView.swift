@@ -118,7 +118,8 @@ struct NotebookView: View {
         default: break
         }
         #endif
-        return .automatic
+        // All of them: `.automatic` opened the iPad on an empty note page and a lone sidebar button.
+        return .all
     }
 
     #if DEBUG

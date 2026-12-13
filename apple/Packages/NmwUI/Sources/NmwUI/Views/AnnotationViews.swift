@@ -50,11 +50,14 @@ struct AnnotationMargin: View {
     var body: some View {
         // Read, so the cards move when the editor scrolls or relays out.
         let _ = controller.highlightRevision
-        MarginLayout {
-            ForEach(annotations.items.filter { !$0.comment.isEmpty }) { item in
-                if let frame = controller.frame(ofHighlight: item.id) {
-                    AnnotationCard(item: item) { editing = EditingAnnotation(id: item.id) }
-                        .layoutValue(key: DesiredY.self, value: frame.minY)
+        // Only the notes whose highlight is on screen, each beside it.
+        GeometryReader { geo in
+            MarginLayout {
+                ForEach(annotations.items.filter { !$0.comment.isEmpty }) { item in
+                    if let frame = controller.frame(ofHighlight: item.id), frame.maxY > 0, frame.minY < geo.size.height {
+                        AnnotationCard(item: item) { editing = EditingAnnotation(id: item.id) }
+                            .layoutValue(key: DesiredY.self, value: frame.minY)
+                    }
                 }
             }
         }
