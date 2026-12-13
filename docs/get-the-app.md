@@ -2,14 +2,14 @@
 
 <div class="nmw-store">
   <a class="nmw-badge" href="https://apps.apple.com/app/id6828793697" aria-label="Download on the App Store"><img class="nmw-badge__light" src="/badges/app-store-black.svg" alt="Download on the App Store" height="56" /><img class="nmw-badge__dark" src="/badges/app-store-white.svg" alt="" aria-hidden="true" height="56" /></a>
-  <p>For iPhone and iPad — the same notes as on your Mac.</p>
+  <p>For iPhone, iPad and Mac — one purchase, the same notes everywhere.</p>
 </div>
 
-## Mac: download
+## Mac: direct download
 
-The Mac app is a direct download for now: [**Download for Mac**](https://github.com/emdzej/notesmyway/releases/latest/download/Notes-my-Way.dmg) (the latest version; earlier ones and the release notes are on the [releases page](https://github.com/emdzej/notesmyway/releases)). Open the DMG and drag Notes my Way into Applications. It's signed with a Developer ID and notarised by Apple, so it opens with a double-click.
+The Mac app is on the Mac App Store too, with the same badge and link. If you'd rather not use the store, there's a direct download: [**Download for Mac**](https://github.com/emdzej/notesmyway/releases/latest/download/Notes-my-Way.dmg) (the latest version; earlier ones and the release notes are on the [releases page](https://github.com/emdzej/notesmyway/releases)). Open the DMG and drag Notes my Way into Applications. It's signed with a Developer ID and notarised by Apple, so it opens with a double-click.
 
-The iPhone and iPad app and the Mac app read the same notebooks: your notes are files in your folders, not in the app.
+The iPhone, iPad and Mac apps read the same notebooks: your notes are files in your folders, not in the app.
 
 ## Open source
 
