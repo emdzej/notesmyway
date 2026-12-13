@@ -890,6 +890,16 @@
         }
       }
     },
+    "Anchors are added as hidden comments with the quoted text and its surroundings, so a script can find each passage again." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kotwice są dodawane jako ukryte komentarze z cytowanym tekstem i jego otoczeniem, żeby skrypt mógł znaleźć każdy fragment."
+          }
+        }
+      }
+    },
     "Answered by an agent, not a person" : {
       "localizations" : {
         "pl" : {
@@ -970,6 +980,16 @@
         }
       }
     },
+    "Attach to Selection" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypnij do zaznaczenia"
+          }
+        }
+      }
+    },
     "Attachments" : {
       "localizations" : {
         "pl" : {
@@ -1006,6 +1026,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zamaluj to, czego nie chcesz wysłać"
+          }
+        }
+      }
+    },
+    "Blue" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niebieski"
           }
         }
       }
@@ -1246,6 +1276,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Komentarz"
+          }
+        }
+      }
+    },
+    "Copy" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiuj"
           }
         }
       }
@@ -1660,12 +1700,52 @@
         }
       }
     },
+    "Exit Reading Mode" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ tryb czytania"
+          }
+        }
+      }
+    },
+    "Exit Reading Mode (⌃⌘R)" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ tryb czytania (⌃⌘R)"
+          }
+        }
+      }
+    },
     "Expand" : {
       "localizations" : {
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rozwiń"
+          }
+        }
+      }
+    },
+    "Export Highlights" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksportuj zakreślenia"
+          }
+        }
+      }
+    },
+    "Export Highlights…" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksportuj zakreślenia…"
           }
         }
       }
@@ -1930,6 +2010,16 @@
         }
       }
     },
+    "Green" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zielony"
+          }
+        }
+      }
+    },
     "Heading" : {
       "localizations" : {
         "pl" : {
@@ -1956,6 +2046,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ukryj konspekt i linki zwrotne"
+          }
+        }
+      }
+    },
+    "Highlight" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakreśl"
+          }
+        }
+      }
+    },
+    "Highlight the selection (⇧⌘H)" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakreśl zaznaczenie (⇧⌘H)"
+          }
+        }
+      }
+    },
+    "Highlights" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakreślenia"
+          }
+        }
+      }
+    },
+    "Highlights: %@" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakreślenia: %@"
           }
         }
       }
@@ -2196,6 +2326,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "W folderze notatnika"
+          }
+        }
+      }
+    },
+    "Include color names" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dołącz nazwy kolorów"
+          }
+        }
+      }
+    },
+    "Include raw anchors for matching" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dołącz surowe kotwice do dopasowywania"
           }
         }
       }
@@ -3092,6 +3242,16 @@
         }
       }
     },
+    "Not found in the text" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie znaleziono w tekście"
+          }
+        }
+      }
+    },
     "Note" : {
       "localizations" : {
         "pl" : {
@@ -3248,6 +3408,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Na dysku notatnika wolne jest tylko %@."
+          }
+        }
+      }
+    },
+    "Only highlights with a side note" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko zakreślenia z notatką na marginesie"
           }
         }
       }
@@ -3574,6 +3744,16 @@
         }
       }
     },
+    "Pink" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Różowy"
+          }
+        }
+      }
+    },
     "Pinned" : {
       "localizations" : {
         "pl" : {
@@ -3644,6 +3824,26 @@
         }
       }
     },
+    "Reading Mode" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryb czytania"
+          }
+        }
+      }
+    },
+    "Reading Mode (⌃⌘R)" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryb czytania (⌃⌘R)"
+          }
+        }
+      }
+    },
     "Reading list" : {
       "localizations" : {
         "pl" : {
@@ -3690,6 +3890,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wczytaj ponownie"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń"
+          }
+        }
+      }
+    },
+    "Remove Highlight" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń zakreślenie"
           }
         }
       }
@@ -3770,6 +3990,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zmień nazwę…"
+          }
+        }
+      }
+    },
+    "Reopen notes where you left off" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwieraj notatki w miejscu, w którym skończyłeś"
           }
         }
       }
@@ -3964,6 +4194,16 @@
         }
       }
     },
+    "Save…" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz…"
+          }
+        }
+      }
+    },
     "Screenshot" : {
       "localizations" : {
         "pl" : {
@@ -4030,6 +4270,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zaznacz usuniętą notatkę, aby ją zobaczyć lub przywrócić."
+          }
+        }
+      }
+    },
+    "Select text and choose Highlight" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaznacz tekst i wybierz Zakreśl"
           }
         }
       }
@@ -4270,6 +4520,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pokaż konspekt i linki zwrotne"
+          }
+        }
+      }
+    },
+    "Show Side Notes" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż notatki na marginesie"
           }
         }
       }
@@ -5022,6 +5282,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Napisz odpowiedź"
+          }
+        }
+      }
+    },
+    "Yellow" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Żółty"
           }
         }
       }

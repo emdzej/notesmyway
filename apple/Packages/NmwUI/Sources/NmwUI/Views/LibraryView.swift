@@ -395,6 +395,11 @@ struct NmwCommands: Commands {
             Button("Zoom Out", systemImage: "minus.magnifyingglass") { appearance.zoomOut() }
                 .keyboardShortcut("-")
                 .disabled(!appearance.canZoomOut)
+            Button(session?.isReading == true ? "Exit Reading Mode" : "Reading Mode", systemImage: "book") {
+                session?.isReading.toggle()
+            }
+            .keyboardShortcut("r", modifiers: [.command, .control])
+            .disabled(session == nil)
             Divider()
         }
         CommandGroup(after: .help) {

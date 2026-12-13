@@ -346,6 +346,15 @@ Extensions can't open notebooks: folder access (security-scoped bookmarks) belon
 
 ---
 
+### 5.x Reading mode and reading position
+
+- **Reading mode** (Mac, iPad; View › Reading Mode, ⌃⌘R, or the book button): the sidebar and note list are hidden and
+  the note takes the whole window, with the side notes beside it (iPhone already works like this). Bringing the sidebar
+  back by hand ends it; the formatting controls are hidden while it's on.
+- **Reopen where you left off** (Settings › General, off by default): the character at the top of the window is stored per
+  note file, on this device only (app settings, newest 300), and the note scrolls back to it when opened. A note scrolled
+  to the top forgets its entry. Positions don't sync and aren't part of the notebook.
+
 ## 6. Index (SQLite)
 
 - **Location:** `Application Support/nmw/index/<notebook-id>.sqlite`, per device. Never stored inside the notebook, never synced.

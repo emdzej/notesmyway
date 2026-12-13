@@ -39,6 +39,13 @@ struct NotebookView: View {
             if let fix = session.linkFix { LinkFixBanner(session: session, fix: fix).padding() }
         }
         .onChange(of: session.selection) { _, new in session.closeEditors(except: new) }
+        .onChange(of: session.isReading) { _, reading in
+            withAnimation { columnVisibility = reading ? .detailOnly : .automatic }
+        }
+        // Bringing the sidebar back by hand (its toolbar button, ⌃⌘S) ends reading mode.
+        .onChange(of: columnVisibility) { _, new in
+            if session.isReading, new != .detailOnly { session.isReading = false }
+        }
         #if os(macOS)
         .sheet(isPresented: $session.isShowingAppleNotesImport) { AppleNotesImportView(session: session) }
         #endif
@@ -133,6 +140,7 @@ struct NotebookView: View {
                 onStoredFiles: { _ in },
                 backlinks: { (try? session.index.backlinks(to: path)) ?? [] },
                 onOpenNote: { session.selection = $0 },
+                reading: $session.isReading,
                 onController: { session.activeController = $0 }
             )
             // The model, not the path: a rename (e.g. after the heading) keeps the editor.

@@ -163,3 +163,4 @@ Last updated 2026-10-29. See `spec.md` for the design.
 2. M4 polish (size menu for images and cards), then M5 iCloud.
 
 - Highlights and side notes (spec §3.6): sidecar store, anchors, editor drawing, margin cards, popover, inspector list, export, follow renames/moves/trash. Mac verified offscreen; iPhone/iPad built but untested on device; no selection-menu entry yet.
+- Reading mode (hides sidebar and list; Mac/iPad, ⌃⌘R) and opt-in "reopen where you left off" per note (spec §5.x). Engine: topVisibleCharacter / scroll(toCharacter:) / onScroll, tested headless; not yet tried by hand. Polish strings for highlights and these added.

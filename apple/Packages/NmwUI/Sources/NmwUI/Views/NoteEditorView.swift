@@ -33,6 +33,8 @@ struct NoteEditorView: View {
     /// Where links and images resolve from, when that isn't the file's own
     /// place (a trashed note: where it was).
     var linkBase: URL? = nil
+    /// Reading mode (Mac, iPad): the owner hides its columns; nil where there are none (standalone files).
+    var reading: Binding<Bool>? = nil
     /// Called with the editor's controller when it appears (the palette's format commands).
     var onController: ((MarkdownEditorController) -> Void)? = nil
     /// An extra bar above the text (e.g. the standalone folder-access prompt).
@@ -188,6 +190,9 @@ struct NoteEditorView: View {
                     if annotations != nil {
                         Menu("Highlight", systemImage: "highlighter") { highlightMenuItems }
                     }
+                    if let reading, sizeClass == .regular {
+                        Toggle("Reading Mode", systemImage: "book", isOn: reading)
+                    }
                     Divider()
                     Button(effectiveMode == .source ? "Show Formatted" : "Show Markdown Source",
                            systemImage: effectiveMode == .source ? "doc.richtext" : "chevron.left.forwardslash.chevron.right") {
@@ -215,9 +220,17 @@ struct NoteEditorView: View {
             }
             #else
             // Formatting, as in Notes' toolbar: Aa, checklist, table, attachments.
-            ToolbarItemGroup {
-                MacFormatControls(controller: controller, canEdit: canFormat,
-                                  attach: EditorSetup.dropHandler(for: context, stored: onStoredFiles))
+            if reading?.wrappedValue != true {
+                ToolbarItemGroup {
+                    MacFormatControls(controller: controller, canEdit: canFormat,
+                                      attach: EditorSetup.dropHandler(for: context, stored: onStoredFiles))
+                }
+            }
+            if let reading {
+                ToolbarItem {
+                    Toggle(isOn: reading) { Label("Reading Mode", systemImage: "book") }
+                        .help(reading.wrappedValue ? "Exit Reading Mode (⌃⌘R)" : "Reading Mode (⌃⌘R)")
+                }
             }
             if annotations != nil {
                 ToolbarItem {
@@ -255,7 +268,7 @@ struct NoteEditorView: View {
             run(action)
         }
         .task(id: model.url) { if !model.isLoaded { await model.loadInBackground() } }
-        .onAppear { onController?(controller); wireHighlights() }
+        .onAppear { onController?(controller); wireHighlights(); wireReadingPosition() }
         .onReceive(NotificationCenter.default.publisher(for: .nmwToggleSource)) { note in
             if note.object as? MarkdownEditorController === controller {
                 mode = effectiveMode == .source ? .formatted : .source
@@ -271,6 +284,37 @@ struct NoteEditorView: View {
                     insertLink(to: note)
                 }
             }
+        }
+    }
+
+    // MARK: Reading position
+
+    /// Remembers where the note was scrolled to (when the setting is on) and goes back there once the
+    /// text is in the editor.
+    private func wireReadingPosition() {
+        let controller = controller, url = model.url
+        var saving: Task<Void, Never>?
+        var restoring = true
+        controller.onScroll = {
+            guard !restoring, ReadingPositions.isEnabled else { return }
+            saving?.cancel()
+            saving = Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(600))
+                guard !Task.isCancelled else { return }
+                ReadingPositions.set(controller.topVisibleCharacter, for: url)
+            }
+        }
+        Task { @MainActor in
+            for _ in 0..<40 where !(model.isLoaded && controller.isAttached && !(controller.text ?? "").isEmpty) {
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+            try? await Task.sleep(for: .milliseconds(200))
+            if ReadingPositions.isEnabled, let character = ReadingPositions.position(for: url) {
+                controller.scroll(toCharacter: character)
+            }
+            // Scrolls caused by the restore itself (and layout settling) aren't the reader's.
+            try? await Task.sleep(for: .milliseconds(400))
+            restoring = false
         }
     }
 

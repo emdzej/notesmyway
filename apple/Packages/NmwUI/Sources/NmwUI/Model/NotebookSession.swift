@@ -103,6 +103,8 @@ public final class NotebookSession {
     }
     /// The command palette (⇧⌘P) is showing.
     public var isShowingPalette = false
+    /// Reading mode (Mac, iPad): only the note, side notes beside it; the sidebar and list are hidden.
+    public var isReading = false
     /// File › Import from Apple Notes (macOS).
     public var isShowingAppleNotesImport = false
     /// Import from Obsidian (the notebook menu, File menu, palette).

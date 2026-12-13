@@ -73,6 +73,7 @@ public struct SettingsView: View {
 struct GeneralSettingsForm: View {
     @AppStorage(EditorMode.key) private var editorMode = EditorMode.formatted
     @AppStorage(ChecklistSettings.movesCheckedKey) private var movesCheckedToBottom = false
+    @AppStorage(ReadingPositions.settingKey) private var remembersPosition = false
     @State private var language = AppLanguage.current()
 
     var body: some View {
@@ -83,6 +84,7 @@ struct GeneralSettingsForm: View {
                     ForEach(EditorMode.allCases) { Text($0.title).tag($0) }
                 }
                 Toggle("Move checked items to the bottom", isOn: $movesCheckedToBottom)
+                Toggle("Reopen notes where you left off", isOn: $remembersPosition)
             } header: {
                 Text("Editor")
             } footer: {
