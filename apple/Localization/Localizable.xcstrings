@@ -800,6 +800,17 @@
         }
       }
     },
+    "Add Side Note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj notatkę na marginesie"
+          }
+        }
+      }
+    },
     "Add another notebook first (notebook menu › Add Notebook…)." : {
       "localizations" : {
         "pl" : {
@@ -1700,6 +1711,16 @@
         }
       }
     },
+    "Exit Full Screen" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamknij pełny ekran"
+          }
+        }
+      }
+    },
     "Exit Reading Mode" : {
       "localizations" : {
         "pl" : {
@@ -1746,6 +1767,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eksportuj zakreślenia…"
+          }
+        }
+      }
+    },
+    "Export Side Notes…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksportuj notatki z marginesu…"
           }
         }
       }
@@ -1910,6 +1942,16 @@
         }
       }
     },
+    "Full Screen" : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pełny ekran"
+          }
+        }
+      }
+    },
     "Full Width" : {
       "localizations" : {
         "pl" : {
@@ -2056,6 +2098,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zakreśl"
+          }
+        }
+      }
+    },
+    "Highlight (⇧⌘H) or add a side note (⌥⌘H)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakreśl (⇧⌘H) lub dodaj notatkę na marginesie (⌥⌘H)"
+          }
+        }
+      }
+    },
+    "Highlight (⇧⌘Y) or add a side note (⌃⌘M)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakreśl (⇧⌘Y) lub dodaj notatkę na marginesie (⌃⌘M)"
           }
         }
       }
@@ -5637,50 +5701,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "„modes” musi zawierać \"light\", \"dark\" lub oba."
-          }
-        }
-      }
-    },
-    "Add Side Note" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dodaj notatkę na marginesie"
-          }
-        }
-      }
-    },
-    "Export Side Notes…" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eksportuj notatki z marginesu…"
-          }
-        }
-      }
-    },
-    "Highlight (⇧⌘H) or add a side note (⌥⌘H)" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zakreśl (⇧⌘H) lub dodaj notatkę na marginesie (⌥⌘H)"
-          }
-        }
-      }
-    },
-    "Highlight (⇧⌘Y) or add a side note (⌃⌘M)" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zakreśl (⇧⌘Y) lub dodaj notatkę na marginesie (⌃⌘M)"
           }
         }
       }

@@ -100,9 +100,10 @@ struct AnnotationEditor: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(item.anchor.quote)
                     .font(.caption).foregroundStyle(.secondary).lineLimit(3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 TextEditor(text: $comment)
                     .font(.body)
-                    .frame(width: 260, height: 100)
+                    .frame(height: 100)
                     .scrollContentBackground(.hidden)
                     .background(.background.secondary, in: RoundedRectangle(cornerRadius: 6))
                     .onChange(of: comment) { _, new in if loaded { annotations.update(id, comment: new) } }
@@ -114,6 +115,9 @@ struct AnnotationEditor: View {
                 }
             }
             .padding(12)
+            // A fixed width: a popover sizes itself from its content, and without one it came up
+            // a few points wide with the quote cut to "— Pr…".
+            .frame(width: 292)
             .onAppear { comment = item.comment; loaded = true }
         }
     }

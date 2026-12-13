@@ -35,6 +35,8 @@ struct NoteEditorView: View {
     var linkBase: URL? = nil
     /// Reading mode (Mac, iPad): the owner hides its columns; nil where there are none (standalone files).
     var reading: Binding<Bool>? = nil
+    /// Full screen (iPad): only the note, the sidebar and list hidden, still editing; nil where there are no columns.
+    var fullScreen: Binding<Bool>? = nil
     /// Called with the editor's controller when it appears (the palette's format commands).
     var onController: ((MarkdownEditorController) -> Void)? = nil
     /// An extra bar above the text (e.g. the standalone folder-access prompt).
@@ -115,8 +117,13 @@ struct NoteEditorView: View {
         }
         .onChange(of: model.text) { old, new in offerLinkCompletion(old: old, new: new) }
         // The side note of a highlight: from a click in the text or a card in the margin.
-        .popover(item: $editingAnnotation, attachmentAnchor: highlightAnchor, arrowEdge: .trailing) { editing in
-            if let annotations { AnnotationEditor(annotations: annotations, id: editing.id) { editingAnnotation = nil } }
+        .popover(item: $editingAnnotation, attachmentAnchor: highlightAnchor) { editing in
+            if let annotations {
+                AnnotationEditor(annotations: annotations, id: editing.id) { editingAnnotation = nil }
+                    #if os(iOS)
+                    .presentationCompactAdaptation(.popover)
+                    #endif
+            }
         }
     }
 
@@ -178,7 +185,15 @@ struct NoteEditorView: View {
         }
         .toolbar {
             #if os(iOS)
-            // As in Notes: Share, and the rest in a "…" menu.
+            // As in Notes: the full-screen arrows by the note (iPad), Share, and the rest in a "…" menu.
+            if let fullScreen, sizeClass == .regular {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { fullScreen.wrappedValue.toggle() } label: {
+                        Label(fullScreen.wrappedValue ? "Exit Full Screen" : "Full Screen",
+                              systemImage: fullScreen.wrappedValue ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
+                    }
+                }
+            }
             ToolbarItem {
                 Button { share() } label: { Label("Share", systemImage: "square.and.arrow.up") }
                     .disabled(!model.isLoaded)
@@ -188,6 +203,10 @@ struct NoteEditorView: View {
                     Button("Find in Note", systemImage: "magnifyingglass") { controller.showFind() }
                     Button("Find and Replace", systemImage: "arrow.left.arrow.right") { controller.showFind(replacing: true) }
                     Menu("Highlight", systemImage: "highlighter") { highlightMenuItems }
+                    // Out of the submenu: this is the way to hide the margin.
+                    if annotations?.items.contains(where: { !$0.comment.isEmpty }) == true {
+                        Toggle("Show Side Notes", systemImage: "text.bubble", isOn: $showsSideNotes)
+                    }
                     if let reading, sizeClass == .regular {
                         Toggle("Reading Mode", systemImage: "book", isOn: reading)
                     }

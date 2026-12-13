@@ -355,7 +355,11 @@ Extensions can't open notebooks: folder access (security-scoped bookmarks) belon
 
 - **Reading mode** (Mac, iPad; View › Reading Mode, ⌃⌘R, or the book button): the sidebar and note list are hidden and
   the note takes the whole window, with the side notes beside it (iPhone already works like this). Bringing the sidebar
-  back by hand ends it; the formatting controls are hidden while it's on.
+  back by hand ends it; the formatting controls are hidden while it's on. Ending it puts back the columns it hid (all of
+  them, or only the note when it started in full screen). On iPad it lives in the note's "…" menu and ⌃⌘R.
+- **Full screen** (iPad; the arrows at the note's top left): only the note, as in reading mode, but still editing, with the
+  formatting controls. The arrows again bring back all three columns. The app opens this way; it's the way back to it
+  once the sidebar's button has shown the list and the folders (the system button only adds columns).
 - **Reopen where you left off** (Settings › General, off by default): the character at the top of the window is stored per
   note file, on this device only (app settings, newest 300), and the note scrolls back to it when opened. A note scrolled
   to the top forgets its entry. Positions don't sync and aren't part of the notebook.

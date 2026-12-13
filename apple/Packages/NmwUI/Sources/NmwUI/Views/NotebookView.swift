@@ -18,6 +18,8 @@ struct NotebookView: View {
     /// iPhone: which column shows (the sidebar unless a DEBUG launch option says otherwise).
     @State private var compactColumn: NavigationSplitViewColumn = Self.launchCompactColumn
     @State private var columnVisibility: NavigationSplitViewVisibility = Self.launchColumnVisibility
+    /// The columns reading mode hides, put back when it ends (full screen or all of them).
+    @State private var columnsBeforeReading: NavigationSplitViewVisibility = .all
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility, preferredCompactColumn: $compactColumn) {
@@ -39,12 +41,28 @@ struct NotebookView: View {
             if let fix = session.linkFix { LinkFixBanner(session: session, fix: fix).padding() }
         }
         .onChange(of: session.selection) { _, new in session.closeEditors(except: new) }
+        // Reading mode is full screen plus hidden formatting; ending it puts back the columns it hid.
         .onChange(of: session.isReading) { _, reading in
-            withAnimation { columnVisibility = reading ? .detailOnly : .all }
+            withAnimation {
+                if reading {
+                    #if os(iOS)
+                    columnsBeforeReading = fullScreen.wrappedValue ? .detailOnly : .all
+                    #else
+                    // Not `.automatic`: on the Mac that's all columns (and restoring it hid the sidebar).
+                    columnsBeforeReading = columnVisibility == .detailOnly ? .detailOnly : .all
+                    #endif
+                    columnVisibility = .detailOnly
+                } else {
+                    columnVisibility = columnsBeforeReading
+                }
+            }
         }
-        // Bringing the sidebar back by hand (its toolbar button, ⌃⌘S) ends reading mode.
+        // Bringing the sidebar back by hand (its toolbar button, ⌃⌘S, leaving full screen) ends reading mode.
         .onChange(of: columnVisibility) { _, new in
-            if session.isReading, new != .detailOnly { session.isReading = false }
+            if session.isReading, new != .detailOnly {
+                columnsBeforeReading = new
+                session.isReading = false
+            }
         }
         #if os(macOS)
         .sheet(isPresented: $session.isShowingAppleNotesImport) { AppleNotesImportView(session: session) }
@@ -71,6 +89,13 @@ struct NotebookView: View {
         } message: {
             Text("The link points to \(missingNote?.rawValue ?? ""). Create it there?")
         }
+    }
+
+    /// The editor's full-screen arrows (iPad): only the note, or all three columns.
+    /// `.automatic` counts as full screen: the iPad opens with only the note.
+    private var fullScreen: Binding<Bool> {
+        Binding(get: { columnVisibility == .detailOnly || columnVisibility == .automatic },
+                set: { on in withAnimation { columnVisibility = on ? .detailOnly : .all } })
     }
 
     private static var launchCompactColumn: NavigationSplitViewColumn {
@@ -141,6 +166,7 @@ struct NotebookView: View {
                 backlinks: { (try? session.index.backlinks(to: path)) ?? [] },
                 onOpenNote: { session.selection = $0 },
                 reading: $session.isReading,
+                fullScreen: fullScreen,
                 onController: { session.activeController = $0 }
             )
             // The model, not the path: a rename (e.g. after the heading) keeps the editor.

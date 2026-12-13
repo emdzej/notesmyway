@@ -164,4 +164,5 @@ Last updated 2026-10-29. See `spec.md` for the design.
 
 - Highlights and side notes (spec §3.6): sidecar store, anchors, editor drawing, margin cards, popover, inspector list, export, follow renames/moves/trash. Mac verified offscreen; iPhone/iPad built but untested on device; no selection-menu entry yet.
 - Reading mode (hides sidebar and list; Mac/iPad, ⌃⌘R) and opt-in "reopen where you left off" per note (spec §5.x). Engine: topVisibleCharacter / scroll(toCharacter:) / onScroll, tested headless; not yet tried by hand. Polish strings for highlights and these added.
+- iPad full screen: arrows at the note's top left toggle only-the-note / all three columns (the system sidebar button only adds columns, so there was no way back to the launch view). Reading mode restores the columns it hid. Spec §5.x. Polish strings added.
 - Two kinds: `==highlight==` in the Markdown (engine: parsed, styled, `<mark>` in HTML, ⇧⌘H) and side notes in the sidecar (blue, ⌥⌘H, selection menu "Add Side Note"); the color choice is gone.
