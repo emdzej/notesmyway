@@ -158,9 +158,10 @@ private final class MermaidWebRenderer: NSObject, WKNavigationDelegate {
                   width > 1, height > 1 else { return nil }
             let natural = CGSize(width: min(width, 4000), height: min(height, 6000))
             resize(view, to: natural)
-            // Two frames at the new size before the snapshot (the first one came out blank without).
+            // Two frames at the new size before the snapshot (the first one came out blank without). A window
+            // off screen on the Mac never gets frames, so the wait gives up after 300 ms instead of hanging.
             _ = try? await view.callAsyncJavaScript(
-                "await document.fonts.ready; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))",
+                "await document.fonts.ready; await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise(r => setTimeout(r, 300))])",
                 contentWorld: .page)
             try? await Task.sleep(for: .milliseconds(120))
             let configuration = WKSnapshotConfiguration()
