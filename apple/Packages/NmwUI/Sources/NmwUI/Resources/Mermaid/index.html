@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; padding: 0; }
+  #out { display: inline-block; padding: 12px; }
+  #out svg { display: block; max-width: none !important; }
+</style>
+</head>
+<body>
+<div id="out"></div>
+<script src="mermaid.min.js"></script>
+<script>
+// Renders one diagram into #out and returns the size it needs. Nothing here touches the network.
+window.nmwRender = async function (source, dark) {
+  const ns = window.__esbuild_esm_mermaid_nm.mermaid;
+  const mermaid = ns.default || ns;
+  mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'strict',
+    theme: dark ? 'dark' : 'default',
+    fontFamily: '-apple-system, Helvetica, Arial, sans-serif',
+    flowchart: { useMaxWidth: false },
+    sequence: { useMaxWidth: false },
+    gantt: { useMaxWidth: false },
+    class: { useMaxWidth: false },
+    state: { useMaxWidth: false },
+    er: { useMaxWidth: false }
+  });
+  document.body.style.background = dark ? '#1c1c1e' : '#ffffff';
+  const result = await mermaid.render('nmw' + Date.now(), source);
+  const out = document.getElementById('out');
+  out.innerHTML = result.svg;
+  const svg = out.querySelector('svg');
+  const box = svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width ? svg.viewBox.baseVal : svg.getBoundingClientRect();
+  svg.setAttribute('width', box.width);
+  svg.setAttribute('height', box.height);
+  const rect = out.getBoundingClientRect();
+  return { width: Math.ceil(rect.width), height: Math.ceil(rect.height) };
+};
+</script>
+</body>
+</html>

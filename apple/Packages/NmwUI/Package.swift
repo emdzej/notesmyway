@@ -26,7 +26,7 @@ let package = Package(
                 .product(name: "AliasSupport", package: "alias-client-swift"),
                 .product(name: "AliasSupportUI", package: "alias-client-swift"),
             ],
-            resources: [.copy("Resources/Acknowledgements")]
+            resources: [.copy("Resources/Acknowledgements"), .copy("Resources/Mermaid")]
         ),
         .testTarget(name: "NmwUITests", dependencies: ["NmwUI"]),
     ]

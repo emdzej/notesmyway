@@ -120,7 +120,14 @@ The baseline is CommonMark + GFM: tables, task lists, strikethrough, autolinks, 
 | `#tag`, `#nested/tag` | Inline tag | Obsidian |
 | `$…$`, `$$…$$` | Inline / block math | Obsidian, Pandoc |
 | `> [!note] Title` | Callout | Obsidian |
+| ```` ```mermaid ```` fenced block | Diagram (flowchart, sequence, …), drawn as a picture while the caret is elsewhere | GitHub, Obsidian, GitLab |
 | `{.class key=value}` after an image or link | Attributes, see 3.5 | Pandoc, kramdown, markdown-it-attrs |
+
+**Diagrams.** A ```` ```mermaid ```` block is drawn by mermaid.js (bundled, offline, running in a hidden web view; no
+network) once the caret leaves it, in the light or dark look of the app, and shown as the code while the caret is
+inside, while the picture is still being made, or when mermaid can't read it. The pictures are made once per
+diagram and kept for the session; they're a view of the source, never stored in the note. A diagram wider than
+the page is scaled down to it. Mac, iPad, iPhone. (Not in PDF/HTML export yet: the source is exported as code.)
 
 **No wikilinks.** `[[Note]]` and `![[image]]` are not CommonMark, so nmw does not parse them; they render as plain text. Notes link to each other with standard links to relative paths, so the links work on GitHub, in other editors, and in static-site generators:
 
@@ -358,8 +365,8 @@ Extensions can't open notebooks: folder access (security-scoped bookmarks) belon
   back by hand ends it; the formatting controls are hidden while it's on. Ending it puts back the columns it hid (all of
   them, or only the note when it started in full screen). On iPad it lives in the note's "…" menu and ⌃⌘R.
 - **Full screen** (iPad; the arrows at the note's top left): only the note, as in reading mode, but still editing, with the
-  formatting controls. The arrows again bring back all three columns. The app opens this way; it's the way back to it
-  once the sidebar's button has shown the list and the folders (the system button only adds columns).
+  formatting controls. The arrows again bring back all three columns. The app opens with all three columns; the arrows are the
+  way to the note alone (the system sidebar button only adds columns).
 - **Reopen where you left off** (Settings › General, off by default): the character at the top of the window is stored per
   note file, on this device only (app settings, newest 300), and the note scrolls back to it when opened. A note scrolled
   to the top forgets its entry. Positions don't sync and aren't part of the notebook.

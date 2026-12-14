@@ -145,6 +145,16 @@ struct NotePreviewProvider: LinkPreviewProvider {
 }
 
 enum EditorSetup {
+    /// Whether the app is showing its dark look right now (the setting, or the system's).
+    @MainActor private static var isDarkAppearance: Bool {
+        #if os(macOS)
+        NSApp?.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        #else
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .first?.keyWindow?.traitCollection.userInterfaceStyle == .dark
+        #endif
+    }
+
     /// Off in unit tests: HighlighterSwift loads its themes from a resource
     /// bundle that only the app embeds.
     @MainActor static var highlightsCode = true
@@ -164,6 +174,10 @@ enum EditorSetup {
         EditorAppearance.shared.apply(to: &configuration, highlightsCode: highlightsCode)
         configuration.services.images = NoteImageProvider(context: context, version: version)
         configuration.services.linkPreviews = NotePreviewProvider(context: context, version: version)
+        // Diagrams: a finished one changes the revision read here, and the editor updates.
+        _ = MermaidRenderer.state.revision
+        MermaidRenderer.shared.update(dark: isDarkAppearance)
+        configuration.services.diagrams = MermaidRenderer.shared
         // No fixed reading width: the detail column is often narrower than one.
         configuration.textInsets = TextInsets(horizontal: 28, vertical: 20)
         return configuration

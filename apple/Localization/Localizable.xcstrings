@@ -1641,6 +1641,16 @@
         }
       }
     },
+    "Diagrams in ```mermaid blocks." : {
+      "localizations" : {
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagramy w blokach ```mermaid."
+          }
+        }
+      }
+    },
     "Done" : {
       "localizations" : {
         "pl" : {
